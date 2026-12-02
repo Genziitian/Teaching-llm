@@ -661,7 +661,7 @@ function GoogleLoginButton({ onTermsClick, onPrivacyClick }: { onTermsClick?: ()
           </button>
 
           {/* Dev only: any other role present in the database */}
-          {(['ADMIN', 'MODERATOR', 'INSTRUCTOR'] as const).map(role => (
+          {(['ADMIN', 'MODERATOR'] as const).map(role => (
             <button
               key={role}
               onClick={async () => {

@@ -36,6 +36,7 @@ import '../../features/lecture/material_page.dart' as lecture_material;
 import '../../features/lecture/watch_page.dart';
 import '../../features/lecture/linked_lecture_page.dart';
 import '../../features/live/live_sessions_page.dart';
+import '../../features/live/lesson_studio_page.dart';
 import '../../features/more/more_page.dart';
 import '../../features/notifications/notifications_page.dart';
 import '../../features/profile/profile_page.dart';
@@ -666,6 +667,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _buildSmoothPage(
           key: state.pageKey,
           child: const FeedbackPage(),
+        ),
+      ),
+      GoRoute(
+        caseSensitive: false,
+        path: '/lesson-studio',
+        pageBuilder: (context, state) => _buildSmoothPage(
+          key: state.pageKey,
+          child: const LessonStudioPage(),
         ),
       ),
       GoRoute(

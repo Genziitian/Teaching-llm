@@ -10,17 +10,10 @@ export async function GET() {
     }
 
     const instructors = await prisma.user.findMany({
-      where: { role: 'INSTRUCTOR', isTerminated: false },
+      where: { role: 'ADMIN', isTerminated: false },
       select: {
         id: true,
         name: true,
-        email: true,
-        instructorAssignments: {
-          select: {
-            courseId: true,
-            course: { select: { id: true, name: true, color: true, subject: true } },
-          },
-        },
       },
       orderBy: { name: 'asc' },
     })

@@ -20,6 +20,8 @@ export async function GET(req: Request) {
       'X-Accel-Buffering': 'no',
     })
 
+    let cleanup = () => {}
+
     const stream = new ReadableStream({
       start(controller) {
         let isClosed = false
@@ -29,19 +31,18 @@ export async function GET(req: Request) {
           try {
             const packed = `event: ${eventType}\ndata: ${JSON.stringify(data)}\n\n`
             controller.enqueue(new TextEncoder().encode(packed))
-          } catch (e) {
-            console.error('SSE enqueue error:', e)
+          } catch {
+            cleanup()
           }
         }
 
-        // Keep-alive ping every 15 seconds to prevent timeout
+        // Keep-alive ping every 15 seconds; a failed write means the client is gone.
         const interval = setInterval(() => {
           if (isClosed) return
           try {
             controller.enqueue(new TextEncoder().encode(': keepalive\n\n'))
-          } catch (e) {
-            console.error('SSE keep-alive error:', e)
-            clearInterval(interval)
+          } catch {
+            cleanup()
           }
         }, 15000)
 
@@ -69,7 +70,8 @@ export async function GET(req: Request) {
            sseEmitter.on('system:admin_unread', handleUserUnread)
         }
 
-        req.signal.addEventListener('abort', () => {
+        cleanup = () => {
+          if (isClosed) return
           isClosed = true
           clearInterval(interval)
           sseEmitter.off(`user:${userId}:call`, handleCall)
@@ -79,9 +81,14 @@ export async function GET(req: Request) {
           sseEmitter.off('system:admin_unread', handleUserUnread)
           try {
             controller.close()
-          } catch (e) {}
-        })
-      }
+          } catch {}
+        }
+        // req.signal 'abort' does not reliably fire on disconnect in Next 14; cancel() below does.
+        req.signal.addEventListener('abort', () => cleanup())
+      },
+      cancel() {
+        cleanup()
+      },
     })
 
     return new NextResponse(stream, { headers })

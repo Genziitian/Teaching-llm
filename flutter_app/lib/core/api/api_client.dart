@@ -71,6 +71,12 @@ class ApiClient {
           {Map<String, dynamic>? query}) =>
       _dio.get<T>(path, queryParameters: query);
 
+  Future<Response<List<int>>> getBytes(String path,
+          {Map<String, dynamic>? query, ProgressCallback? progress, CancelToken? cancelToken}) =>
+      _dio.get<List<int>>(path,
+          queryParameters: query, onReceiveProgress: progress, cancelToken: cancelToken,
+          options: Options(responseType: ResponseType.bytes));
+
   Future<Response<T>> post<T>(String path, {Object? body}) =>
       _dio.post<T>(path, data: body);
 

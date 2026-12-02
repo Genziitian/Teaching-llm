@@ -60,6 +60,11 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    href: '/lesson-studio',
+    label: 'Lesson Studio',
+    icon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 4h18v13H3zM8 21l4-4 4 4M7 12l3-4 3 3 4-5"/></svg>,
+  },
+  {
     href: '/live',
     label: 'Live Sessions',
     icon: (
@@ -125,7 +130,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: '/support',
     label: 'Support',
-    roles: ['STUDENT', 'INSTRUCTOR', 'MANAGER'],
+    roles: ['STUDENT', 'MANAGER'],
     icon: (
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -284,7 +289,7 @@ const NAV_ITEMS: NavItem[] = [
 
 
 const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
-  { title: 'Learn', hrefs: ['/dashboard', '/courses', '/live', '/calendar', '/free-resources'] },
+  { title: 'Learn', hrefs: ['/dashboard', '/courses', '/live', '/lesson-studio', '/calendar', '/free-resources'] },
   { title: 'Explore', hrefs: ['/courses/explore', QUIZ_LAB_URL, '/jobs'] },
   { title: 'Connect', hrefs: ['/community', '/announcements', '/support', '/feedback'] },
   { title: 'Manage', hrefs: ['/manage', '/manage/notifications', '/manage/coupons', '/manage/employees', '/manage/one-on-one', '/manage/storefront-tools'] },

@@ -1910,7 +1910,7 @@ class _EmptyCurriculum extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Topics and lectures will appear here once your instructor adds them.',
+            'Topics and lectures will appear here once they are published.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12.5,

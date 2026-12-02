@@ -75,6 +75,7 @@ function harness(role = 'STUDENT', userId = 'student-a') {
       exports, URL, Date, console,
       require: name => {
         if (mocks[name]) return mocks[name]
+        if (name === '@/lib/support-limits') return load('src/lib/support-limits.ts')
         if (name === '@/lib/support-ticket-access') return load('src/lib/support-ticket-access.ts')
         throw new Error(`Unexpected dependency: ${name}`)
       },
@@ -90,7 +91,7 @@ const collection = 'src/app/api/support/tickets/route.ts'
 const detail = 'src/app/api/support/tickets/[id]/route.ts'
 const replyRoute = 'src/app/api/support/tickets/[id]/replies/route.ts'
 
-for (const role of [null, 'ADMIN', 'INSTRUCTOR']) {
+for (const role of [null, 'ADMIN', 'MODERATOR']) {
   test(`${role || 'anonymous'} cannot use ticket list, detail, creation, or replies`, async () => {
     const h = harness(role)
     const status = role ? 403 : 401

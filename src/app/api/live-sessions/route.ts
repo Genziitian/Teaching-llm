@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { getFullSession, getSession, isAdminOrManager, getAccessibleCourseIds } from '@/lib/auth'
+import { getFullSession, getSession, canManageEvents, getAccessibleCourseIds } from '@/lib/auth'
 import { logActivity, ACTION, MODULE } from '@/lib/activity-log'
 import { getTodaySessionSnapshots } from '@/lib/daily-session-sync'
 
@@ -79,15 +79,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    if (!isAdminOrManager(session.role)) {
+    if (!canManageEvents(session.role)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
     const { courseId, title, description, meetLink, instructorId, startTime, endTime } =
       await request.json()
 
-    // Verify ADMIN has access to the target class
-    if ((session.role === 'ADMIN' || session.role === 'MODERATOR')) {
+    // Verify the moderator has access to the target class
+    if (session.role === 'MODERATOR') {
       const accessibleCourseIds = await getAccessibleCourseIds(session.userId, session.role)
       if (accessibleCourseIds !== null && !accessibleCourseIds.includes(courseId)) {
         return NextResponse.json({ error: 'No access to this class' }, { status: 403 })

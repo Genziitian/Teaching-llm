@@ -42,21 +42,14 @@ The system leverages a modern full-stack TypeScript architecture, using Next.js 
 
 ## 3. Roles & Permissions
 
-The system explicitly defines four internal roles, each with strict system behaviors.
+The platform has four account roles.
 
-- **STUDENT:**
-  - *Behavior:* Can view enrolled courses, participate in community chats, take exams, and submit support tickets.
-  - *Restrictions:* Cannot access `/manage` or `/admin` routes. Data access is strictly compartmentalized based on the `Enrollment` table. Token invalidation is immediate if terminated.
-- **INSTRUCTOR:**
-  - *Behavior:* Assigned to specific courses via `InstructorAssignment`. Can schedule `CourseEvents` (live sessions), manage study materials, and answer queries.
-  - *Restrictions:* Cannot assign enrollments or create generalized system announcements. Accessible course scope is limited to active assignments.
-- **MANAGER:**
-  - *Behavior:* Has overarching, generalized access. Can create courses, assign students, ban/terminate users, manage global announcements, view analytics, and control global system states.
-  - *Restrictions:* Bypasses course enrollment barriers (implicitly has access to all data). Maintains the system.
-- **ADMIN:**
-  - *Behavior:* Technical administrators with similar or greater privileges than MANAGERS, typically controlling the DevOps integrations, database backups, and high-level platform scaling.
+- **Student** accesses learning content through enrollment and can join classes and open personal support tickets.
+- **Admin** is the teacher role. A manager can assign teaching courses to an Admin. Teachers can join scheduled sessions. Lecture publishing and timetable changes require a Moderator or Manager.
+- **Moderator** manages course content, events and announcements, subject to course access checks.
+- **Manager** manages accounts, roles, courses and schedules across the platform. Super Manager is an additional account flag for selected sensitive operations.
 
-*Enforcement:* Enforced strictly in Edge Middleware and API controllers.
+Teaching assignments, event presenters and historical session snapshots reference user IDs independently of account roles.
 
 ---
 

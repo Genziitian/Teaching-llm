@@ -15,10 +15,17 @@ function getJwtSecret(): string {
   return secret
 }
 
+export const accountRoles = ['STUDENT', 'ADMIN', 'MODERATOR', 'MANAGER'] as const
+export type AccountRole = typeof accountRoles[number]
+
+export function isAccountRole(value: unknown): value is AccountRole {
+  return accountRoles.some(role => role === value)
+}
+
 export interface JWTPayload {
   userId: string
   email: string
-  role: 'MANAGER' | 'MODERATOR' | 'ADMIN' | 'STUDENT' | 'INSTRUCTOR'
+  role: AccountRole
   name: string
   canTerminate?: boolean
   canCreateStudents?: boolean
@@ -131,7 +138,7 @@ export async function getSession(): Promise<JWTPayload | null> {
     // Security: Verify token version and termination status from DB
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { isTerminated: true, tokenVersion: true },
+      select: { role: true, isTerminated: true, tokenVersion: true },
     })
 
     if (!user || user.isTerminated) return null
@@ -141,7 +148,8 @@ export async function getSession(): Promise<JWTPayload | null> {
       return null
     }
 
-    return payload
+    if (!isAccountRole(user.role)) return null
+    return { ...payload, role: user.role }
   } catch {
     return null
   }
@@ -244,7 +252,8 @@ export async function getFullSession(): Promise<FullSession | null> {
 
     const enrollments = (user.enrollments as { courseId: string; type: string }[] | undefined) ?? []
     const instructorAssignments = (user.instructorAssignments as { courseId: string; course: { isDisabled: boolean; expiresAt: Date | null } }[] | undefined) ?? []
-    const userRole = user.role || jwtPayload.role
+    const userRole = user.role
+    if (!isAccountRole(userRole)) return null
 
     const accessibleCourseIds = (userRole === 'MANAGER')
       ? null
@@ -364,7 +373,7 @@ export async function canEditCourseContent(
 /**
  * Returns the courseIds the user has access to via Enrollment and/or InstructorAssignment.
  * MANAGER: returns null (meaning "all courses, no filtering")
- * ADMIN/MODERATOR/INSTRUCTOR/STUDENT: returns string[] of accessible courseIds (may be empty)
+ * ADMIN/MODERATOR/STUDENT: returns string[] of accessible courseIds (may be empty)
  */
 export async function getAccessibleCourseIds(
   userId: string,

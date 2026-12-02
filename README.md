@@ -1,6 +1,6 @@
 # Teaching LLM Platform
 
-A comprehensive Learning Management System (LMS) built with **Next.js 14**, **React 18**, **TypeScript**, and **Prisma ORM**. The platform features a neumorphic UI design with Nunito typography, role-based access control with three tiers (Manager, Admin, Student), real-time community chat, integrated support ticketing, live chat support, and a full notification system.
+A comprehensive Learning Management System (LMS) built with **Next.js 14**, **React 18**, **TypeScript**, and **Prisma ORM**. The platform features a neumorphic UI design with Nunito typography, role-based access control with four roles (Manager, Moderator, Admin and Student), real-time community chat, integrated support ticketing, live chat support, and a full notification system.
 
 ---
 
@@ -30,7 +30,7 @@ A comprehensive Learning Management System (LMS) built with **Next.js 14**, **Re
 Teaching LLM is a self-hosted learning management platform designed for educational institutions and coaching organizations. It provides:
 
 - **Subject-based class organization** with nested topics and lecture content
-- **Three-tier role hierarchy**: Manager → Admin → Student
+- **Account roles**: Manager, Moderator, Admin (teacher) and Student
 - **Enrollment-based access control**: Admins and Students only see classes they are enrolled in; Managers see everything
 - **Live class scheduling** with meeting link integration
 - **Recorded lecture library** with YouTube embed and direct video support
@@ -141,77 +141,9 @@ Login Page  ──POST /api/auth/login──→  Validate credentials
 
 ## 3. Role Hierarchy & Permissions
 
-The platform implements a three-tier role system: **MANAGER**, **ADMIN**, and **STUDENT**.
+The four account roles are Student, Admin (teacher), Moderator and Manager. Managers assign teaching courses to Admins. Teachers join scheduled classes, while Moderators and Managers publish lectures and manage the timetable. Super Manager is an additional permission flag.
 
-### Role Overview
-
-| Aspect | MANAGER | ADMIN | STUDENT |
-|---|---|---|---|
-| **Account creation** | Can create all roles | Can create STUDENT accounts only | Cannot create accounts |
-| **User management** | Full CRUD, terminate/restore | View + edit students in own enrolled classes | None |
-| **Class creation** | Yes (sees all classes) | Yes (auto-enrolled on creation, sees only enrolled classes) | No |
-| **Class deletion** | Yes | No | No |
-| **Content management** | Full CRUD on all content | Full CRUD on enrolled classes only | View only (enrolled classes) |
-| **Live session scheduling** | Yes (all classes) | Yes (enrolled classes only) | View + Join only (enrolled classes) |
-| **Material upload** | Yes (all classes) | Yes (enrolled classes only) | View + Download only |
-| **Announcement posting** | Yes | Yes | View only |
-| **Calendar events** | Create + Manage (all) | Create + Manage (enrolled classes only) | View only (enrolled classes + unlinked events) |
-| **Support tickets** | View all, assign, change status | View tickets for enrolled classes + assigned tickets | Create own, reply to own |
-| **Live chat support** | Join + respond to chats | Join + respond to chats | Start chat sessions |
-| **FAQ management** | Full CRUD | View only | View only |
-| **Chat history** | View + delete all history | No access | No access |
-| **Community chat** | Post + view all classes with security numbers | Post + view enrolled classes only | Post + view enrolled classes only |
-| **View security numbers** | Yes | No | No |
-| **Profile management** | Own profile | Own profile | Own profile |
-| **Enrollment scope** | Sees all classes (no enrollment filter) | Sees only enrolled classes | Sees only enrolled classes |
-
-### Detailed Role Permissions Table
-
-| Action | STUDENT | ADMIN | MANAGER |
-|---|:---:|:---:|:---:|
-| View subjects / topics / lectures | ✅ | ✅ | ✅ |
-| Create subjects (classes) | ❌ | ✅ | ✅ |
-| Edit class content (topics, lectures) | ❌ | ✅ | ✅ |
-| Delete classes | ❌ | ❌ | ✅ |
-| Manage user accounts | ❌ | ✅ (students in own classes) | ✅ (all) |
-| Upload study materials | ❌ | ✅ | ✅ |
-| Schedule live sessions | ❌ | ✅ | ✅ |
-| Create announcements | ❌ | ✅ | ✅ |
-| Raise support tickets | ✅ | ✅ | ✅ |
-| Reply to tickets | ✅ (own) | ✅ (assigned) | ✅ (all) |
-| Change ticket status | ❌ | ✅ | ✅ |
-| Assign tickets | ❌ | ❌ | ✅ |
-| Start live chat | ✅ | ❌ | ❌ |
-| Join / respond to live chat | ❌ | ✅ | ✅ |
-| Manage FAQs | ❌ | ❌ | ✅ |
-| View chat history | ❌ | ❌ | ✅ |
-| Post in community chat | ✅ | ✅ | ✅ |
-| See student security numbers | ❌ | ❌ | ✅ |
-| Receive notifications | ✅ | ✅ | ✅ |
-| Terminate / restore students | ❌ | ❌ | ✅ |
-| See only enrolled classes | ✅ | ✅ | ❌ (sees all) |
-
-### How Permissions Are Enforced
-
-1. **Middleware (Edge Runtime)**: The Next.js middleware (`src/middleware.ts`) intercepts every request. It checks for the `teaching_llm_token` cookie. If missing, the user is redirected to `/login`. The JWT payload is decoded (without signature verification at the edge) to enforce route-level access:
-   - `/admin` routes → only `MANAGER`
-   - `/manage` routes → `ADMIN` or `MANAGER` (not `STUDENT`)
-
-2. **API Route Guards**: Every API route calls `getSession()` to verify the JWT with full signature validation. Role checks are performed using helper functions (`isManager()`, `isAdminOrManager()`). Unauthorized requests receive `401` (no session) or `403` (insufficient role).
-
-3. **Enrollment-Based Access Control**: The `getAccessibleClassIds()` function in `src/lib/auth.ts` determines which classes a user can access:
-   - **MANAGER**: Returns `null` (meaning no filtering — access to all classes)
-   - **ADMIN / STUDENT**: Returns an array of `classId` values from their `Enrollment` records
-   
-   This function is used across nearly all API routes (classes, live sessions, events, stats, community, tickets, user management) to filter data so that non-Manager users only see content for their enrolled classes.
-
-4. **Admin Scoped User Management**: Admins can now view and manage users through the API:
-   - `GET /api/users`: Admins see only STUDENT accounts enrolled in classes the Admin is also enrolled in
-   - `POST /api/users`: Admins can only create STUDENT accounts and can only assign classes they themselves have access to
-   - `PUT /api/users/[id]`: Admins can only edit STUDENT accounts and cannot change role or termination status
-   - Managers retain full unrestricted access to all users and operations
-
-5. **Frontend Conditional Rendering**: Sidebar navigation items are hidden based on the user's role. Pages like `/admin` and `/manage` are only visible to permitted roles. Buttons for editing, deleting, and managing content are conditionally rendered.
+See [Roles and permissions](SYSTEM_DOCUMENTATION.md#3-roles--permissions) for the role overview and [the authorization helpers](src/lib/auth.ts) for the shared checks.
 
 ---
 

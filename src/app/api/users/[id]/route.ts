@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { NAME_DIGIT_ERROR, nameHasDigit } from '@/lib/name-validation'
-import { getSession, isAdminOrManager, isManager } from '@/lib/auth'
+import { getSession, isAccountRole, isAdminOrManager, isManager } from '@/lib/auth'
 import { logActivity, ACTION, MODULE } from '@/lib/activity-log'
 import { isCourseExpired } from '@/lib/course-state'
 import { queueGoogleGroupSyncJobs } from '@/lib/google-group-sync'
@@ -145,6 +145,9 @@ export async function PUT(
     if (role !== undefined) {
       if (!isManager(session.role)) {
         return NextResponse.json({ error: 'Only Managers can assign or change roles' }, { status: 403 })
+      }
+      if (!isAccountRole(role)) {
+        return NextResponse.json({ error: 'Unknown account role' }, { status: 400 })
       }
       data.role = role
     }

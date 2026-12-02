@@ -6,10 +6,15 @@ const withPWA = require('next-pwa')({
   skipWaiting: true,
   disable: process.env.NODE_ENV === 'development',
   customWorkerDir: 'worker',
+  publicExcludes: ['!noprecache/**/*', '!lesson-studio-ui/**/*'],
   fallbacks: {
     document: '/offline.html',
   },
   runtimeCaching: [
+    {
+      urlPattern: ({ url }) => url.pathname === '/api/lesson-studio',
+      handler: 'NetworkOnly',
+    },
     {
       urlPattern: ({ url }) => {
         const path = url.pathname

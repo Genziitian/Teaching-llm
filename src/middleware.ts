@@ -124,7 +124,7 @@ export async function middleware(request: NextRequest) {
       } catch {}
     }
 
-    const { success } = await checkRateLimit(`write_${rateLimitKey}`, 'general')
+    const { success } = await checkRateLimit(`write_${rateLimitKey}`, pathname === '/api/lesson-studio' ? 'studio' : 'general')
     if (!success) {
       return NextResponse.json(
         { error: 'Too many requests. Please slow down.' },
@@ -238,7 +238,7 @@ export async function middleware(request: NextRequest) {
     const { payload } = await jwtVerify(token, secret)
 
     // Role-based route protection
-    if (pathname.startsWith('/admin') && (payload.role === 'STUDENT' || payload.role === 'INSTRUCTOR')) {
+    if (pathname.startsWith('/admin') && !['ADMIN', 'MODERATOR', 'MANAGER'].includes(String(payload.role))) {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       }

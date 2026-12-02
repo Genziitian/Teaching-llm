@@ -35,6 +35,12 @@ class AcademicsPage extends ConsumerWidget {
         route: '/live',
       ),
       (
+        title: 'Lesson Studio',
+        gradient: const [Color(0xFF21655B), Color(0xFF398473)],
+        icon: Symbols.edit_rounded,
+        route: '/lesson-studio',
+      ),
+      (
         title: 'Free Resources',
         gradient: const [Color(0xFF34C759), Color(0xFF30B350)],
         icon: Symbols.bookmark_rounded,

@@ -55,7 +55,7 @@ export default function FeedbackPage() {
     return <ManagerFeedbackSwitch />
   }
 
-  if ((user.role === 'ADMIN' || user.role === 'MODERATOR') || user.role === 'INSTRUCTOR') {
+  if (user.role === 'ADMIN' || user.role === 'MODERATOR') {
     return <AdminFeedbackView user={user} />
   }
 

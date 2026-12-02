@@ -316,7 +316,7 @@ export default function AdminPage() {
       }
       // For edit mode: signal password reset if requested
       if (editId && form.password === 'RESET') body.password = 'RESET'
-      if (form.role === 'INSTRUCTOR') body.assignedClassIds = form.assignedCourseIds
+      if (userRole === 'MANAGER' && form.role === 'ADMIN') body.assignedClassIds = form.assignedCourseIds
 
       const res = await fetch(url, {
         method: editId ? 'PUT' : 'POST',
@@ -470,7 +470,6 @@ export default function AdminPage() {
     MANAGER: { bg: 'var(--primary-light)', color: 'var(--accent)' },
     ADMIN: { bg: 'var(--info-light)', color: 'var(--info)' },
     MODERATOR: { bg: 'var(--gz-purple-bg)', color: 'var(--gz-purple)' },
-    INSTRUCTOR: { bg: 'var(--warning-light)', color: 'var(--warning)' },
     STUDENT: { bg: 'var(--success-light)', color: 'var(--success)' },
   }
 
@@ -509,7 +508,6 @@ export default function AdminPage() {
     MANAGER: visibleUsers.filter(u => u.role === 'MANAGER').length,
     ADMIN: visibleUsers.filter(u => u.role === 'ADMIN').length,
     MODERATOR: visibleUsers.filter(u => u.role === 'MODERATOR').length,
-    INSTRUCTOR: visibleUsers.filter(u => u.role === 'INSTRUCTOR').length,
     STUDENT: visibleUsers.filter(u => u.role === 'STUDENT').length,
     DELETION_REQUESTS: visibleUsers.filter(u => !!u.deletionRequestedAt).length,
   }
@@ -962,8 +960,8 @@ export default function AdminPage() {
                         ))}
                       </div>
                     )}
-                    {/* Assigned subjects for INSTRUCTOR users */}
-                    {user.role === 'INSTRUCTOR' && user.instructorAssignments && user.instructorAssignments.length > 0 && (
+                    {/* Assigned teaching subjects */}
+                    {user.role === 'ADMIN' && user.instructorAssignments && user.instructorAssignments.length > 0 && (
                       <div style={{ display: 'flex', gap: '4px', marginTop: '6px', flexWrap: 'wrap' }}>
                         {user.instructorAssignments.slice(0, 3).map(a => (
                           <span key={a.courseId} style={{
@@ -1451,8 +1449,8 @@ export default function AdminPage() {
                 </span>
               </div>
               
-              {/* Granular Permissions (MANAGER ONLY for ADMIN/INSTRUCTOR roles) */}
-              {userRole === 'MANAGER' && (form.role === 'ADMIN' || form.role === 'MODERATOR' || form.role === 'INSTRUCTOR') && (
+              {/* Granular Permissions (MANAGER ONLY for staff roles) */}
+              {userRole === 'MANAGER' && (form.role === 'ADMIN' || form.role === 'MODERATOR') && (
                 <div style={{
                   background: 'var(--surface)', padding: '12px', borderRadius: '10px',
                   border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '10px'
@@ -1608,12 +1606,12 @@ export default function AdminPage() {
                   </div>
                 </div>
               )}
-              {/* Subject assignment for INSTRUCTOR role */}
-              {form.role === 'INSTRUCTOR' && userRole === 'MANAGER' && (
+              {/* Teacher course assignments */}
+              {form.role === 'ADMIN' && userRole === 'MANAGER' && (
                 <div className="form-group">
                   <label className="form-label">Assigned Subjects / Courses</label>
                   <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Select the subjects this instructor can manage content for.
+                    Select the courses this teacher is assigned to.
                   </p>
                   <div style={{
                     display: 'flex', flexDirection: 'column', gap: '6px',
