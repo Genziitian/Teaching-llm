@@ -45,6 +45,12 @@ const commentLimit = hasRedis ? new Ratelimit({
   prefix: "@upstash/ratelimit/comment",
 }) : null;
 
+const studioLimit = hasRedis ? new Ratelimit({
+  redis: redis!,
+  limiter: Ratelimit.slidingWindow(360, "1 m"),
+  prefix: "@upstash/ratelimit/studio",
+}) : null;
+
 const generalLimit = hasRedis ? new Ratelimit({
   redis: redis!,
   limiter: Ratelimit.slidingWindow(20, "1 m"),
@@ -103,8 +109,9 @@ export async function getMaintenanceEndTime(): Promise<string | null> {
 /**
  * Helper to check rate limit for a specific identifier and action type
  */
-export async function checkRateLimit(identifier: string, type: 'login' | 'comment' | 'general' | 'feedback' = 'general') {
+export async function checkRateLimit(identifier: string, type: 'login' | 'comment' | 'general' | 'studio' | 'feedback' = 'general') {
   if (hasRedis) {
+    if (type === 'studio' && studioLimit) return await studioLimit.limit(identifier);
     if (type === 'comment' && commentLimit) return await commentLimit.limit(identifier);
     if (type === 'general' && generalLimit) return await generalLimit.limit(identifier);
     if (ratelimit) return await ratelimit.limit(identifier);
@@ -115,6 +122,7 @@ export async function checkRateLimit(identifier: string, type: 'login' | 'commen
     login: { count: 5, window: 15 * 60 * 1000 },
     comment: { count: 1, window: 10 * 1000 },
     feedback: { count: 1, window: 60 * 1000 }, // 1 per minute per IP/User
+    studio: { count: 360, window: 60 * 1000 },
     general: { count: 20, window: 60 * 1000 },
   };
 

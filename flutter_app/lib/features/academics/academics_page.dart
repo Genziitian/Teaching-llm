@@ -35,6 +35,12 @@ class AcademicsPage extends ConsumerWidget {
         route: '/live',
       ),
       (
+        title: 'Lesson Studio',
+        gradient: const [Color(0xFF21655B), Color(0xFF398473)],
+        icon: Symbols.edit_rounded,
+        route: '/lesson-studio',
+      ),
+      (
         title: 'Free Resources',
         gradient: const [Color(0xFF34C759), Color(0xFF30B350)],
         icon: Symbols.bookmark_rounded,
@@ -52,13 +58,6 @@ class AcademicsPage extends ConsumerWidget {
         gradient: const [Color(0xFFFF6482), Color(0xFFFF2D55)],
         icon: Symbols.storefront_rounded,
         route: '/store',
-      ),
-      if (ref.watch(authStateProvider).value?.role == 'STUDENT')
-      (
-        title: 'Exam Protection',
-        gradient: const [Color(0xFF30B350), Color(0xFF168E83)],
-        icon: Symbols.shield_rounded,
-        route: '/exam-protection',
       ),
       (
         title: 'Purchase History',

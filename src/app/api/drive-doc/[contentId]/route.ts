@@ -63,7 +63,7 @@ export async function GET(
     }
 
     const privileged =
-      isAdminOrManager(session.role) || session.role === 'INSTRUCTOR'
+      isAdminOrManager(session.role)
     if (!privileged) {
       const isEnrolled = await isStudentEnrolledInContent(
         session.userId,

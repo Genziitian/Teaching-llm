@@ -32,7 +32,7 @@ export default async function MaterialViewPage({ params }: PageProps) {
 
   // Enrollment gate — managers / admins / instructors bypass.
   const privileged =
-    isAdminOrManager(session.role) || session.role === 'INSTRUCTOR'
+    isAdminOrManager(session.role)
   if (!privileged) {
     const isEnrolled = await isStudentEnrolledInContent(
       session.userId,

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { signToken, getCookieConfig } from '@/lib/auth'
+import { signToken, getCookieConfig, isAccountRole } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   // Only allow in development mode for safety!
@@ -22,8 +22,11 @@ export async function POST(request: NextRequest) {
     } else if (targetRole) {
       // Find any active user with the requested role — useful for quick mobile dev login
       const normalizedRole = targetRole.toUpperCase()
+      if (!isAccountRole(normalizedRole)) {
+        return NextResponse.json({ error: 'Unknown account role' }, { status: 400 })
+      }
       user = await prisma.user.findFirst({
-        where: { role: normalizedRole as any, isTerminated: { not: true } },
+        where: { role: normalizedRole, isTerminated: { not: true } },
         orderBy: { createdAt: 'desc' },
       })
       if (!user) {

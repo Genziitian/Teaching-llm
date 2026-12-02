@@ -31,30 +31,42 @@ export async function GET(
       return new Response('Forbidden', { status: 403 })
     }
 
+    let cleanup = () => {}
+
     const stream = new ReadableStream({
       start(controller) {
-        controller.enqueue('event: connected\ndata: ok\n\n')
+        let isClosed = false
+        const send = (chunk: string) => {
+          if (isClosed) return
+          try { controller.enqueue(chunk) } catch { cleanup() }
+        }
+        send('event: connected\ndata: ok\n\n')
 
-        const onMessage = (msg: any) => {
-          controller.enqueue(`event: message\ndata: ${JSON.stringify(msg)}\n\n`)
-        }
-        const onDelete = (messageId: string) => {
-          controller.enqueue(`event: delete\ndata: ${JSON.stringify({ messageId })}\n\n`)
-        }
-        const onClear = () => {
-          controller.enqueue(`event: clear\ndata: {}\n\n`)
-        }
+        const onMessage = (msg: any) => send(`event: message\ndata: ${JSON.stringify(msg)}\n\n`)
+        const onDelete = (messageId: string) => send(`event: delete\ndata: ${JSON.stringify({ messageId })}\n\n`)
+        const onClear = () => send(`event: clear\ndata: {}\n\n`)
+        // A failed keepalive write means the client is gone, even if no close event arrived.
+        const interval = setInterval(() => send(': keepalive\n\n'), 25000)
 
         sseEmitter.on(`chat:${courseId}:message`, onMessage)
         sseEmitter.on(`chat:${courseId}:delete`, onDelete)
         sseEmitter.on(`chat:${courseId}:clear`, onClear)
 
-        request.signal.addEventListener('abort', () => {
+        cleanup = () => {
+          if (isClosed) return
+          isClosed = true
+          clearInterval(interval)
           sseEmitter.off(`chat:${courseId}:message`, onMessage)
           sseEmitter.off(`chat:${courseId}:delete`, onDelete)
           sseEmitter.off(`chat:${courseId}:clear`, onClear)
-        })
-      }
+          try { controller.close() } catch {}
+        }
+        // req.signal 'abort' does not reliably fire on disconnect in Next 14; cancel() below does.
+        request.signal.addEventListener('abort', () => cleanup())
+      },
+      cancel() {
+        cleanup()
+      },
     })
 
     return new Response(stream, {
@@ -81,9 +93,16 @@ export async function GET(
     return new Response('This community is currently disabled', { status: 403 })
   }
 
+  let cleanup = () => {}
+
   const stream = new ReadableStream({
     start(controller) {
-      controller.enqueue('event: connected\ndata: ok\n\n')
+      let isClosed = false
+      const send = (chunk: string) => {
+        if (isClosed) return
+        try { controller.enqueue(chunk) } catch { cleanup() }
+      }
+      send('event: connected\ndata: ok\n\n')
 
       const onMessage = (msg: any) => {
         const safeEvent = { ...msg }
@@ -91,25 +110,16 @@ export async function GET(
           safeEvent.sender = { ...safeEvent.sender }
           delete safeEvent.sender.securityNumber
         }
-        controller.enqueue(`event: message\ndata: ${JSON.stringify(safeEvent)}\n\n`)
+        send(`event: message\ndata: ${JSON.stringify(safeEvent)}\n\n`)
       }
-      const onDelete = (messageId: string) => {
-        controller.enqueue(`event: delete\ndata: ${JSON.stringify({ messageId })}\n\n`)
-      }
-      const onClear = () => {
-        controller.enqueue(`event: clear\ndata: {}\n\n`)
-      }
-      const onPin = (pinData: { messageId: string | null }) => {
-        controller.enqueue(`event: pin\ndata: ${JSON.stringify(pinData)}\n\n`)
-      }
-
-      const onEdit = (editData: { messageId: string; content: string; editedAt: string }) => {
-        controller.enqueue(`event: edit\ndata: ${JSON.stringify(editData)}\n\n`)
-      }
-
-      const onUpdate = (updatedMsg: any) => {
-        controller.enqueue(`event: update\ndata: ${JSON.stringify(updatedMsg)}\n\n`)
-      }
+      const onDelete = (messageId: string) => send(`event: delete\ndata: ${JSON.stringify({ messageId })}\n\n`)
+      const onClear = () => send(`event: clear\ndata: {}\n\n`)
+      const onPin = (pinData: { messageId: string | null }) => send(`event: pin\ndata: ${JSON.stringify(pinData)}\n\n`)
+      const onEdit = (editData: { messageId: string; content: string; editedAt: string }) =>
+        send(`event: edit\ndata: ${JSON.stringify(editData)}\n\n`)
+      const onUpdate = (updatedMsg: any) => send(`event: update\ndata: ${JSON.stringify(updatedMsg)}\n\n`)
+      // A failed keepalive write means the client is gone, even if no close event arrived.
+      const interval = setInterval(() => send(': keepalive\n\n'), 25000)
 
       sseEmitter.on(`chat:${courseId}:message`, onMessage)
       sseEmitter.on(`chat:${courseId}:delete`, onDelete)
@@ -118,15 +128,24 @@ export async function GET(
       sseEmitter.on(`chat:${courseId}:edit`, onEdit)
       sseEmitter.on(`chat:${courseId}:update`, onUpdate)
 
-      request.signal.addEventListener('abort', () => {
+      cleanup = () => {
+        if (isClosed) return
+        isClosed = true
+        clearInterval(interval)
         sseEmitter.off(`chat:${courseId}:message`, onMessage)
         sseEmitter.off(`chat:${courseId}:delete`, onDelete)
         sseEmitter.off(`chat:${courseId}:clear`, onClear)
         sseEmitter.off(`chat:${courseId}:pin`, onPin)
         sseEmitter.off(`chat:${courseId}:edit`, onEdit)
         sseEmitter.off(`chat:${courseId}:update`, onUpdate)
-      })
-    }
+        try { controller.close() } catch {}
+      }
+      // req.signal 'abort' does not reliably fire on disconnect in Next 14; cancel() below does.
+      request.signal.addEventListener('abort', () => cleanup())
+    },
+    cancel() {
+      cleanup()
+    },
   })
 
   return new Response(stream, {

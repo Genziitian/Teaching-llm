@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../config/api_config.dart';
 import '../auth/token_storage.dart';
+import 'device_info.dart';
 
 /// Thin Dio wrapper that:
 ///  - prefixes every request with [ApiConfig.baseUrl]
@@ -27,6 +28,7 @@ class ApiClient {
 
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        options.headers.addAll(DeviceInfo.headers);
         final token = await _tokens.read();
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
@@ -68,6 +70,12 @@ class ApiClient {
   Future<Response<T>> get<T>(String path,
           {Map<String, dynamic>? query}) =>
       _dio.get<T>(path, queryParameters: query);
+
+  Future<Response<List<int>>> getBytes(String path,
+          {Map<String, dynamic>? query, ProgressCallback? progress, CancelToken? cancelToken}) =>
+      _dio.get<List<int>>(path,
+          queryParameters: query, onReceiveProgress: progress, cancelToken: cancelToken,
+          options: Options(responseType: ResponseType.bytes));
 
   Future<Response<T>> post<T>(String path, {Object? body}) =>
       _dio.post<T>(path, data: body);

@@ -52,7 +52,7 @@ export async function GET(
       return NextResponse.json({ error: 'No file attached to this material' }, { status: 404 })
     }
 
-    const privileged = isAdminOrManager(session.role) || session.role === 'INSTRUCTOR'
+    const privileged = isAdminOrManager(session.role)
     const openToAll = !!material.isFree && !material.courseId
     const globalToAll = !!material.isGlobal
 

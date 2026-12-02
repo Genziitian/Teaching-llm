@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { getSession, isManagerOrSuperAdmin } from '@/lib/auth'
+import { NAME_DIGIT_ERROR, nameHasDigit } from '@/lib/name-validation'
+import { getSession, isAccountRole, isManagerOrSuperAdmin } from '@/lib/auth'
 import { logActivity, ACTION, MODULE } from '@/lib/activity-log'
 import { isCourseExpired } from '@/lib/course-state'
 import { queueGoogleGroupSyncJobs } from '@/lib/google-group-sync'
@@ -116,7 +117,7 @@ export async function GET(request: NextRequest) {
       ],
     }
 
-    // No search query: fetch all ADMIN, MANAGER, and INSTRUCTOR users,
+    // No search query: fetch all staff users,
     // plus the latest 500 STUDENT users, to avoid overloading.
     if (!search) {
       if (courseFilter || hasProfileFilters) {
@@ -140,7 +141,7 @@ export async function GET(request: NextRequest) {
 
       const staffUsers = await prisma.user.findMany({
         where: {
-          role: { in: ['ADMIN', 'MODERATOR', 'MANAGER', 'INSTRUCTOR'] },
+          role: { in: ['ADMIN', 'MODERATOR', 'MANAGER'] },
           ...notSoftDeleted,
         },
         select: userSelect,
@@ -256,7 +257,7 @@ export async function POST(request: NextRequest) {
       lastName,
       mobileNumber,
       email,
-      role,
+      role = 'STUDENT',
       gender = 'MALE',
       classIds = [],
       courseIds = [],
@@ -264,7 +265,13 @@ export async function POST(request: NextRequest) {
       bundleIds = [],
       enrollmentTypes = {},
     } = await request.json()
+    if (!isAccountRole(role)) {
+      return NextResponse.json({ error: 'Unknown account role' }, { status: 400 })
+    }
     const finalClassIds = classIds.length > 0 ? classIds : courseIds
+    if (nameHasDigit(name, firstName, lastName)) {
+      return NextResponse.json({ error: NAME_DIGIT_ERROR }, { status: 400 })
+    }
 
     const existingUser = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
@@ -311,7 +318,7 @@ export async function POST(request: NextRequest) {
         throw new Error(`Disabled or expired courses cannot be assigned: ${unavailableCourses.map(course => course.name).join(', ')}`)
       }
 
-      if (role === 'INSTRUCTOR' && assignedClassIds.length > 0) {
+      if (role === 'ADMIN' && assignedClassIds.length > 0) {
         const blockedInstructorCourses = await (tx.course.findMany as any)({
           where: { id: { in: assignedClassIds } },
           select: { name: true, isDisabled: true, expiresAt: true },
@@ -372,8 +379,8 @@ export async function POST(request: NextRequest) {
         })
       }
 
-      // Create instructor assignments if role is INSTRUCTOR
-      if (role === 'INSTRUCTOR' && assignedClassIds.length > 0) {
+      // Assign teaching courses to the new teacher
+      if (role === 'ADMIN' && assignedClassIds.length > 0) {
         await tx.instructorAssignment.createMany({
           data: assignedClassIds.map((courseId: string) => ({
             instructorId: newUser.id,

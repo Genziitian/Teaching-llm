@@ -99,7 +99,7 @@ export async function GET(
     }
 
     // Access control — managers / admins / instructors get a pass
-    const privileged = isAdminOrManager(role) || role === 'INSTRUCTOR'
+    const privileged = isAdminOrManager(role)
     if (!privileged) {
       const isEnrolled = await isStudentEnrolledInContent(userId, content.id, content.topic.courseId)
       if (!isEnrolled) {

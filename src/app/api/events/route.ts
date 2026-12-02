@@ -77,15 +77,7 @@ export async function GET(request: NextRequest) {
 
     if (session.role === 'STUDENT') {
       mentorshipWhere.userId = session.userId
-    } else if (session.role === 'INSTRUCTOR') {
-      // Find mentorships where this instructor is the mentor
-      const mentorOfferings = await prisma.mentorshipOffering.findMany({
-        where: { mentorId: session.userId },
-        select: { id: true }
-      })
-      mentorshipWhere.mentorshipId = { in: mentorOfferings.map(o => o.id) }
     }
-    // Managers see all mentorship bookings
 
     const mentorshipBookings = await prisma.mentorshipBooking.findMany({
       where: mentorshipWhere,
@@ -100,7 +92,7 @@ export async function GET(request: NextRequest) {
       const status = getEventStatus(ev.startTime, ev.endTime, ev.status)
       const isGlobal = ev.isGlobal || !ev.courseId
       const isEnrolled = isGlobal || enrolledCourseIds.includes(ev.courseId || '')
-      const canSeeMeetLink = isAdminOrManager(session.role) || session.role === 'INSTRUCTOR' || isEnrolled
+      const canSeeMeetLink = isAdminOrManager(session.role) || isEnrolled
 
       return {
         id: ev.id,

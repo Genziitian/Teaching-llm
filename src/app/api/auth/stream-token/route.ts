@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Access control check
-    const privileged = isAdminOrManager(session.role) || session.role === 'INSTRUCTOR'
+    const privileged = isAdminOrManager(session.role)
     if (!privileged) {
       const isEnrolled = await isStudentEnrolledInContent(
         session.userId,
