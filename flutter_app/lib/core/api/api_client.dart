@@ -38,7 +38,6 @@ class ApiClient {
         if (statusCode == 401) {
           final path = err.requestOptions.path;
           if (!path.contains('/api/auth/google') &&
-              !path.contains('/api/auth/dev-login') &&
               !path.contains('/api/auth/student-quick-login')) {
             await _tokens.clear();
           }

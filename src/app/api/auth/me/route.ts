@@ -100,7 +100,7 @@ export async function GET() {
   const transformedUser = {
     ...user,
     isProfileComplete,
-    isSuperManager: user.isSuperManager || user.email === 'lkiitmng2428@gmail.com',
+    isSuperManager: user.isSuperManager,
     isSept26ProgressUpdateActive,
   }
 
