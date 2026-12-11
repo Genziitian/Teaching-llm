@@ -89,58 +89,6 @@ class AuthService {
     return loginUser;
   }
 
-  /// Dev / Tester quick-login for Manager or Student without Google sign-in.
-  Future<User> devLogin({required String role, String? email}) async {
-    final normalizedRole = role.toUpperCase();
-    try {
-      final res = await _api.post<Map<String, dynamic>>(
-        '/api/auth/dev-login',
-        body: {
-          'role': normalizedRole,
-          if (email != null) 'email': email,
-        },
-      );
-      final data = res.data;
-      if (data != null && data['token'] != null && data['user'] != null) {
-        final token = data['token'] as String;
-        final user = User.fromJson(data['user'] as Map<String, dynamic>);
-        await _tokens.save(
-          token: token,
-          userId: user.id,
-          role: user.role,
-          user: user,
-        );
-        return user;
-      }
-    } catch (_) {
-      // Fall through to offline mock login
-    }
-
-    // Direct local fallback so testing is 100% reliable even offline
-    final dummyUser = User(
-      id: normalizedRole == 'MANAGER' ? 'demo-manager-id' : 'demo-student-id',
-      name: normalizedRole == 'MANAGER' ? 'Demo Manager' : 'Demo Student',
-      email: normalizedRole == 'MANAGER'
-          ? 'manager@genziitian.in'
-          : 'student@genziitian.in',
-      role: normalizedRole,
-      firstName: normalizedRole == 'MANAGER' ? 'Manager' : 'Student',
-      lastName: 'Demo',
-      isIdentityUpdated: true,
-      isProfileComplete: true,
-      iitmJoinYear: '2024',
-      iitmJoinMonth: 'January',
-      iitmLevel: 'Foundation',
-    );
-    await _tokens.save(
-      token: 'demo-token-${normalizedRole.toLowerCase()}',
-      userId: dummyUser.id,
-      role: dummyUser.role,
-      user: dummyUser,
-    );
-    return dummyUser;
-  }
-
   /// Fallback for testers when STUDENT_QUICK_LOGIN_EMAIL is set on the server.
   Future<User> quickStudentLogin() async {
     final res = await _api.post<Map<String, dynamic>>(
