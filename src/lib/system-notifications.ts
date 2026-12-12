@@ -51,6 +51,7 @@ async function getPublishedTodayClassSessions(startOfDay: Date) {
     return [{
       id: event.id,
       courseId: snapshot.courseId,
+      isGlobal: snapshot.isGlobal,
       title: snapshot.title,
       meetLink: snapshot.meetLink,
       startTime: snapshot.startTime,

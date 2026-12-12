@@ -252,7 +252,7 @@ export async function POST(request: NextRequest) {
             const result = await checkSiteCoupon({
               supabase, code: codeToApply, userId: session.userId, email, courseIds, bundleId, subtotal: totalAmount,
             });
-            if (!result.ok) return res.status(400).json({ error: result.status === 404 ? 'Invalid discount code' : result.error });
+            if (result.ok === false) return res.status(400).json({ error: result.status === 404 ? 'Invalid discount code' : result.error });
             couponSavings = result.discountAmount;
         }
       }
@@ -333,7 +333,7 @@ export async function POST(request: NextRequest) {
         const result = await checkSiteCoupon({
           supabase, code: codeToApply, userId: session.userId, email, courseIds, bundleId: null, subtotal: totalAmount,
         });
-        if (!result.ok) return res.status(400).json({ error: result.status === 404 ? 'Invalid discount code' : result.error });
+        if (result.ok === false) return res.status(400).json({ error: result.status === 404 ? 'Invalid discount code' : result.error });
         totalAmount = Math.max(totalAmount - result.discountAmount, 0);
         discountApplied = true;
       } else if (referralCode) {

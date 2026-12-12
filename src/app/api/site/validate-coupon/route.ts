@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const result = await checkSiteCoupon({
       supabase: siteDb(), code, userId: session.userId, email, courseIds, bundleId, subtotal: total,
     });
-    if (!result.ok) {
+    if (result.ok === false) {
       if (result.status === 404) return res.status(200).json({ found: false });
       return res.status(400).json({ found: true, error: result.error });
     }

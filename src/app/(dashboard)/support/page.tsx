@@ -319,7 +319,7 @@ export default function SupportPage() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  const [view, setView] = useState<'home' | 'allTickets' | 'chat' | 'chatHistory' | 'featureRequests' | 'userReports'>('home')
+  const [view, setView] = useState<'home' | 'allTickets' | 'chat' | 'featureRequests' | 'userReports'>('home')
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [userReports, setUserReports] = useState<UserReport[]>([])
   const [classes, setClasses] = useState<ClassItem[]>([])
@@ -357,10 +357,6 @@ export default function SupportPage() {
   const chatEndRef = useRef<HTMLDivElement>(null)
   const repliesEndRef = useRef<HTMLDivElement>(null)
 
-  // Chat History (manager only)
-  const [historyChats, setHistoryChats] = useState<ChatSession[]>([])
-  const [selectedHistory, setSelectedHistory] = useState<ChatSession | null>(null)
-  const [historyMsgs, setHistoryMsgs] = useState<ChatMsg[]>([])
   const [showChatStart, setShowChatStart] = useState(false)
   const [chatInitText, setChatInitText] = useState('')
   const [selectedUserDetailsId, setSelectedUserDetailsId] = useState<string | null>(null)
@@ -794,21 +790,6 @@ export default function SupportPage() {
       xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest')
       xhr.send(formData)
     })
-  }
-
-  async function sendChatMsg() {
-    if ((!chatInput.trim() && !pendingChatImage) || !activeChatId) return
-    setUploadingImage(true)
-    try {
-      let imageUrl: string | null = null
-      if (pendingChatImage) imageUrl = await uploadImage(pendingChatImage)
-      await fetch(`/api/support/live-chats/${activeChatId}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: chatInput, imageUrl }) })
-      setChatInput('')
-      clearChatImage()
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to send message')
-    }
-    setUploadingImage(false)
   }
 
   // ── FAQ actions ──────────────────────────────────────────────────────────
@@ -2006,128 +1987,6 @@ export default function SupportPage() {
           />
         )}
         {/* StartChatModal — REMOVED (live chat disabled) */}
-        {selectedUserDetailsId && (
-          <ManagerUserModal 
-            userId={selectedUserDetailsId} 
-            onClose={() => setSelectedUserDetailsId(null)} 
-            onUpdate={loadTickets}
-          />
-        )}
-      </div>
-    )
-  }
-
-  // ══════════════════════════════════════════════════════════════════════════
-  // CHAT HISTORY VIEW (Manager only)
-  // ══════════════════════════════════════════════════════════════════════════
-  if (view === 'chatHistory') {
-    return (
-      <div className="page-container gz-sp fade-in apple-ui" style={{ maxHeight: isMobile ? 'calc(100vh - 72px)' : 'calc(100vh - 104px)', display: 'flex', flexDirection: 'column' }}>
-        {confirmDialog}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <BackButton onClick={() => { if (isMobile && selectedHistory) { setSelectedHistory(null) } else { setView('chat'); setSelectedHistory(null) } }} />
-          <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600' }}>{historyChats.length} transcript{historyChats.length !== 1 ? 's' : ''}</span>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : (selectedHistory ? '320px 1fr' : '1fr'), gap: '20px', flex: 1, minHeight: 0 }}>
-          {/* History list */}
-          <div style={{ display: (isMobile && selectedHistory) ? 'none' : 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' }}>
-            {historyChats.length === 0 ? (
-              <div className="empty-state">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                <p style={{ fontWeight: 600, marginTop: '10px' }}>No chat history</p>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Closed chat transcripts will appear here.</p>
-              </div>
-            ) : historyChats.map(c => (
-              <div key={c.id}
-                onClick={() => viewHistory(c)}
-                style={{ padding: '14px 16px', borderRadius: '12px', cursor: 'pointer', ...neu, outline: selectedHistory?.id === c.id ? '2px solid var(--primary)' : 'none' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div 
-                      onClick={(e) => {
-                        if (userRole === 'MANAGER') {
-                          e.stopPropagation()
-                          setSelectedUserDetailsId(c.student.id)
-                        }
-                      }}
-                      style={{ 
-                        fontSize: '13.5px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px',
-                        cursor: userRole === 'MANAGER' ? 'pointer' : 'default',
-                        textDecoration: userRole === 'MANAGER' ? 'underline' : 'none'
-                      }}
-                    >{c.student.name}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      {c.agent ? `Agent: ${c.agent.name}` : 'No agent joined'}
-                      {c._count && ` · ${c._count.messages} messages`}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>{new Date((c as ChatSession & { updatedAt?: string }).updatedAt || '').toLocaleString()}</div>
-                  </div>
-                  <button onClick={e => { e.stopPropagation(); deleteHistory(c.id) }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', padding: '2px', flexShrink: 0 }} title="Delete transcript">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" /></svg>
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Transcript viewer */}
-          {selectedHistory && (
-            <div style={{ borderRadius: '14px', ...neu, display: (isMobile && !selectedHistory) ? 'none' : 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-              <div style={{ padding: '14px 20px', borderBottom: '1.5px solid rgba(0,0,0,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '15px', color: 'var(--text-primary)' }}>Chat with {selectedHistory.student.name}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    {selectedHistory.agent ? `Agent: ${selectedHistory.agent.name}` : 'No agent'} · Transcript
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <span style={pill('var(--text-muted)')}>Closed</span>
-                  <button onClick={() => { setSelectedHistory(null); setHistoryMsgs([]) }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                  </button>
-                </div>
-              </div>
-              <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {historyMsgs.length === 0 ? (
-                  <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px', marginTop: '20px' }}>No messages in this transcript.</div>
-                ) : historyMsgs.map(m => {
-                  const isStudent = m.sender.role === 'STUDENT'
-                  return (
-                    <div key={m.id} style={{ display: 'flex', justifyContent: isStudent ? 'flex-start' : 'flex-end', gap: '8px', alignItems: 'flex-end' }}>
-                      {isStudent && <UserAvatar user={m.sender} size={28} />}
-                      <div style={{ maxWidth: '70%', padding: '10px 14px', borderRadius: isStudent ? '18px 18px 18px 4px' : '18px 18px 4px 18px', background: isStudent ? 'var(--surface-2)' : 'var(--primary-light)', boxShadow: '3px 3px 8px var(--neu-dark), -3px -3px 8px var(--neu-light)', color: 'var(--text-primary)' }}>
-                        <div style={{ fontSize: '11px', fontWeight: 600, marginBottom: '3px', color: isStudent ? 'var(--text-muted)' : 'var(--primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          {m.sender.name}
-                          {!isStudent && (
-                            <span style={{ 
-                              display: 'inline-flex', 
-                              alignItems: 'center', 
-                              gap: '2px',
-                              padding: '1px 5px',
-                              borderRadius: '50px',
-                              background: 'var(--primary)',
-                              color: '#fff',
-                              fontSize: '8px',
-                              fontWeight: 600,
-                              textTransform: 'capitalize'
-                            }}>
-                              {m.sender.role.toLowerCase()}
-                              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ fontSize: '13.5px', lineHeight: '1.5' }}>{m.content}</div>
-                        <div style={{ fontSize: '10px', marginTop: '4px', opacity: 0.6, textAlign: 'right' }}>{formatIST(m.createdAt, { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-        </div>
         {selectedUserDetailsId && (
           <ManagerUserModal 
             userId={selectedUserDetailsId} 
