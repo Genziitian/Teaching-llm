@@ -1,5 +1,5 @@
 const APP_ORIGIN = 'https://class.genziitian.in'
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.teaching.lms'
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.teaching.lms'
 
 /** A user-tapped Android link with an explicit Play Store fallback. */
 export function androidAppIntent(location: string): string {

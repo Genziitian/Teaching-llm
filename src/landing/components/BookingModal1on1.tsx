@@ -45,7 +45,7 @@ const TIME_SLOTS = [
   { time: '09:15 PM - 09:30 PM', period: 'Night' }
 ];
 
-const CONFETTI_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#0b1120'];
+const CONFETTI_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#141414'];
 const CONFETTI_PARTICLES = Array.from({ length: 28 }, (_, i) => ({
   id: i,
   x: (i % 2 === 0 ? -1 : 1) * (40 + (i % 7) * 18 + (i % 3) * 8),
@@ -296,12 +296,12 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.2 }}
-          className="relative w-full max-w-3xl bg-white border-[3.5px] border-[#0b1120] rounded-[1.5rem] sm:rounded-[2rem] shadow-[8px_8px_0px_#0b1120] overflow-hidden max-h-[96vh] flex flex-col"
+          className="gz-v3-modal relative w-full max-w-3xl bg-[#fbfaf3] border-[3.5px] border-[#141414] rounded-[1.5rem] sm:rounded-[28px] shadow-[0_8px_0_#141414] overflow-hidden max-h-[96vh] flex flex-col"
         >
           {/* Header Bar */}
-          <div className="bg-[#0b1120] text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b-[3px] border-[#0b1120] shrink-0">
+          <div className="bg-[#141414] text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b-[3px] border-[#141414] shrink-0">
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#10b981] text-white font-black text-sm">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#c6f432] text-[#141414] font-black text-sm">
                 1:1
               </span>
               <div>
@@ -312,7 +312,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
             </div>
             <button
               onClick={resetForm}
-              className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-colors"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -361,7 +361,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-blue-600" /> Your Full Name *
+                        <User className="w-3.5 h-3.5 text-[#2546f5]" /> Your Full Name *
                       </span>
                       <span className="text-[10px] text-gray-400 font-bold">
                         {name.length}/20
@@ -378,14 +378,14 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                       maxLength={20}
                       placeholder="e.g. Aryan Sharma"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border-2 border-[#0b1120] text-sm font-bold text-[#0b1120] placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border-2 border-[#141414] text-sm font-bold text-[#141414] placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2546f5]"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-700 mb-1">
                       <span className="flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-blue-600" /> Email Address *
+                        <Mail className="w-3.5 h-3.5 text-[#2546f5]" /> Email Address *
                       </span>
                     </label>
                     <input
@@ -395,7 +395,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                       readOnly={true}
                       placeholder="student@study.iitm.ac.in"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#0b1120] text-sm font-bold text-gray-700 bg-gray-100 cursor-not-allowed select-none opacity-90 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#141414] text-sm font-bold text-gray-700 bg-gray-100 cursor-not-allowed select-none opacity-90 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                         maxLength={10}
                         placeholder="9876543210"
                         required
-                        className="w-full pl-14 pr-4 py-2.5 rounded-xl bg-gray-50 border-2 border-[#0b1120] text-sm font-bold text-[#0b1120] placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"
+                        className="w-full pl-14 pr-4 py-2.5 rounded-xl bg-gray-50 border-2 border-[#141414] text-sm font-bold text-[#141414] placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#2546f5]"
                       />
                     </div>
                   </div>
@@ -433,7 +433,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     <select
                       value={level}
                       onChange={e => setLevel(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border-2 border-[#0b1120] text-sm font-bold text-[#0b1120] focus:outline-none focus:bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 border-2 border-[#141414] text-sm font-bold text-[#141414] focus:outline-none focus:bg-white"
                     >
                       {PROGRAM_LEVELS.map(lvl => (
                         <option key={lvl} value={lvl}>{lvl}</option>
@@ -457,8 +457,8 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                           onClick={() => toggleSubject(sub)}
                           className={`px-2.5 py-1.5 rounded-lg text-xs font-black border-2 transition-all ${
                             isSelected
-                              ? 'bg-blue-600 text-white border-[#0b1120] shadow-[2px_2px_0px_#0b1120]'
-                              : 'bg-white text-gray-700 border-gray-300 hover:border-[#0b1120]'
+                              ? 'bg-blue-600 text-white border-[#141414] shadow-[2px_2px_0px_#141414]'
+                              : 'bg-white text-gray-700 border-gray-300 hover:border-[#141414]'
                           }`}
                         >
                           {isSelected ? '✓ ' : '+ '} {sub}
@@ -477,7 +477,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     onChange={e => setNotes(e.target.value)}
                     rows={2}
                     placeholder="e.g. Scored low in Quiz 1 Integration, need a tutor who can explain from basics"
-                    className="w-full px-3.5 py-2 rounded-xl bg-gray-50 border-2 border-[#0b1120] text-sm font-medium text-[#0b1120] placeholder-gray-400 focus:outline-none focus:bg-white resize-none"
+                    className="w-full px-3.5 py-2 rounded-xl bg-gray-50 border-2 border-[#141414] text-sm font-medium text-[#141414] placeholder-gray-400 focus:outline-none focus:bg-white resize-none"
                   />
                 </div>
               </form>
@@ -487,8 +487,8 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
             {step === 'slot' && (
               <div className="space-y-4">
                 <div>
-                  <h4 className="text-sm font-black text-[#0b1120] mb-2 flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-600" /> Select Date
+                  <h4 className="text-sm font-black text-[#141414] mb-2 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-[#2546f5]" /> Select Date
                   </h4>
                   <div className="grid grid-cols-3 sm:grid-cols-7 gap-2">
                     {upcomingDates.map(({ dateStr, dayName, dayMonth }) => {
@@ -500,8 +500,8 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                           onClick={() => setSelectedDate(dateStr)}
                           className={`p-2.5 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center ${
                             isSelected
-                              ? 'bg-[#0b1120] text-white border-[#0b1120] shadow-[3px_3px_0px_#10b981]'
-                              : 'bg-white text-gray-700 border-gray-300 hover:border-[#0b1120]'
+                              ? 'bg-[#141414] text-white border-[#141414] shadow-[3px_3px_0px_#10b981]'
+                              : 'bg-white text-gray-700 border-gray-300 hover:border-[#141414]'
                           }`}
                         >
                           <span className={`text-[10px] uppercase font-black ${isSelected ? 'text-[#10b981]' : 'text-gray-500'}`}>
@@ -517,8 +517,8 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-black text-[#0b1120] mb-2 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600" /> Choose 15-Minute Consultation Window
+                  <h4 className="text-sm font-black text-[#141414] mb-2 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#2546f5]" /> Choose 15-Minute Consultation Window
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {TIME_SLOTS.map(({ time, period }) => {
@@ -530,8 +530,8 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                           onClick={() => setSelectedSlot(time)}
                           className={`px-4 py-3 rounded-xl border-2 font-bold text-xs flex items-center justify-between transition-all ${
                             isSelected
-                              ? 'bg-[#10b981] text-white border-[#0b1120] shadow-[3px_3px_0px_#0b1120]'
-                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#0b1120] hover:bg-white'
+                              ? 'bg-[#c6f432] text-[#141414] border-[#141414] shadow-[0_3px_0_#141414]'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#141414] hover:bg-white'
                           }`}
                         >
                           <span className="font-black">{time}</span>
@@ -549,7 +549,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 {/* Booking Summary Box */}
                 <div className="p-4 rounded-xl bg-blue-50 border-2 border-blue-200 text-xs text-blue-900 space-y-1.5">
                   <div className="font-black text-blue-950 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" /> 1:1 Consultation Overview:
+                    <Sparkles className="w-3.5 h-3.5 text-[#2546f5]" /> 1:1 Consultation Overview:
                   </div>
                   <div><strong>Student:</strong> {name} ({email})</div>
                   <div><strong>Subjects:</strong> {selectedSubjects.join(', ') || 'All topics'}</div>
@@ -580,7 +580,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl sm:text-2xl font-black text-[#0b1120] tracking-tight">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#141414] tracking-tight">
                     Confirming Your 1:1 Slot...
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-500 font-bold max-w-sm mx-auto">
@@ -595,7 +595,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     <span>Slot selected: {selectedDate} ({selectedSlot})</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-xs font-bold text-slate-800">
-                    <Loader2 className="w-4 h-4 text-blue-600 animate-spin shrink-0" />
+                    <Loader2 className="w-4 h-4 text-[#2546f5] animate-spin shrink-0" />
                     <span>Confirming your booking...</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-xs font-medium text-slate-500">
@@ -614,16 +614,16 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 22 }}
               >
-                <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 border-[3px] border-[#0b1120] shadow-[4px_4px_0px_#f59e0b] flex items-center justify-center text-amber-600">
+                <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 border-[3px] border-[#141414] shadow-[0_4px_0_#141414] flex items-center justify-center text-amber-600">
                   <AlertCircle className="w-8 h-8" />
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-black text-[#0b1120] tracking-tight">
+                  <h3 className="text-2xl font-black text-[#141414] tracking-tight">
                     Daily Limit Reached
                   </h3>
                   <p className="text-gray-600 font-bold text-sm mt-2 max-w-md mx-auto leading-relaxed">
-                    You can book up to <span className="text-[#0b1120]">3 free 1:1 slots in one day</span>.
+                    You can book up to <span className="text-[#141414]">3 free 1:1 slots in one day</span>.
                     Need another session today? Reach out and we’ll help you personally.
                   </p>
                 </div>
@@ -635,7 +635,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 px-5 py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black text-sm border-2 border-[#0b1120] shadow-[4px_4px_0px_#0b1120] flex items-center justify-center gap-2 transition-all"
+                    className="flex-1 px-5 py-3.5 bg-[#c6f432] hover:bg-[#b5e021] text-[#141414] rounded-xl font-black text-sm border-2 border-[#141414] shadow-[0_4px_0_#141414] flex items-center justify-center gap-2 transition-all"
                   >
                     <MessageCircle className="w-4 h-4" /> WhatsApp Us
                   </a>
@@ -643,21 +643,21 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     href={`mailto:genziitian@gmail.com?subject=${encodeURIComponent('Need extra 1:1 slot today')}&body=${encodeURIComponent(
                       `Hi GenZ IITian team,\n\nI've already booked 3 free 1:1 slots today and need another session.\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\n\nThanks!`
                     )}`}
-                    className="flex-1 px-5 py-3.5 bg-white hover:bg-gray-50 text-[#0b1120] rounded-xl font-black text-sm border-2 border-[#0b1120] shadow-[4px_4px_0px_#3b82f6] flex items-center justify-center gap-2 transition-all"
+                    className="flex-1 px-5 py-3.5 bg-white hover:bg-gray-50 text-[#141414] rounded-xl font-black text-sm border-2 border-[#141414] shadow-[0_4px_0_#141414] flex items-center justify-center gap-2 transition-all"
                   >
-                    <Mail className="w-4 h-4 text-blue-600" /> Email Us
+                    <Mail className="w-4 h-4 text-[#2546f5]" /> Email Us
                   </a>
                 </div>
 
                 <div className="text-xs font-bold text-gray-500 space-y-1">
-                  <p>WhatsApp: <span className="text-[#0b1120] font-black">+91 79704 95447</span></p>
-                  <p>Email: <span className="text-[#0b1120] font-black">genziitian@gmail.com</span></p>
+                  <p>WhatsApp: <span className="text-[#141414] font-black">+91 79704 95447</span></p>
+                  <p>Email: <span className="text-[#141414] font-black">genziitian@gmail.com</span></p>
                 </div>
 
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs font-black text-gray-500 hover:text-[#0b1120] underline transition-colors"
+                  className="text-xs font-black text-gray-500 hover:text-[#141414] underline transition-colors"
                 >
                   Close
                 </button>
@@ -696,7 +696,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 </div>
 
                 <motion.div
-                  className="relative w-20 h-20 mx-auto rounded-full bg-emerald-100 border-[3px] border-[#0b1120] shadow-[4px_4px_0px_#0b1120] flex items-center justify-center text-emerald-600"
+                  className="relative w-20 h-20 mx-auto rounded-full bg-emerald-100 border-[3px] border-[#141414] shadow-[0_4px_0_#141414] flex items-center justify-center text-emerald-600"
                   initial={{ scale: 0, rotate: -20 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 14, mass: 0.7 }}
@@ -715,12 +715,12 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.18, duration: 0.35 }}
                 >
-                  <h3 className="text-2xl sm:text-3xl font-black text-[#0b1120] tracking-tight">
+                  <h3 className="text-2xl sm:text-3xl font-black text-[#141414] tracking-tight">
                     Your Slot is Confirmed! 🎉
                   </h3>
                   <p className="text-gray-600 font-bold text-sm mt-2 max-w-md mx-auto">
                     We’ve reserved your 15-minute 1:1 call. A confirmation email is on its way to{' '}
-                    <span className="text-[#0b1120] underline">{email}</span>.
+                    <span className="text-[#141414] underline">{email}</span>.
                   </p>
                 </motion.div>
 
@@ -735,10 +735,10 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                   }}
                 >
                   {[
-                    { label: 'Consultation Type', value: '1:1 Home Tutor Session', valueClass: 'text-blue-600' },
-                    { label: 'Selected Date', value: selectedDate, valueClass: 'text-[#0b1120]' },
+                    { label: 'Consultation Type', value: '1:1 Home Tutor Session', valueClass: 'text-[#2546f5]' },
+                    { label: 'Selected Date', value: selectedDate, valueClass: 'text-[#141414]' },
                     { label: '15-Min Slot', value: selectedSlot, valueClass: 'text-emerald-600' },
-                    { label: 'Subjects', value: selectedSubjects.join(', ') || 'Custom', valueClass: 'text-[#0b1120]' }
+                    { label: 'Subjects', value: selectedSubjects.join(', ') || 'Custom', valueClass: 'text-[#141414]' }
                   ].map((row) => (
                     <motion.div
                       key={row.label}
@@ -769,7 +769,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     href={getGoogleCalendarUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-xs border-2 border-[#0b1120] shadow-[3px_3px_0px_#0b1120] flex items-center justify-center gap-2 transition-all"
+                    className="w-full sm:w-auto px-6 py-3.5 bg-[#2546f5] hover:bg-[#1d3ad6] text-white rounded-xl font-black text-xs border-2 border-[#141414] shadow-[0_3px_0_#141414] flex items-center justify-center gap-2 transition-all"
                   >
                     <CalendarPlus className="w-4 h-4" /> Add to Google Calendar
                   </a>
@@ -778,7 +778,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                     href="https://wa.me/917970495447?text=Hi%20GenZ%20IITian%2C%20I%20just%20booked%20my%201%3A1%20slot%20and%20wanted%20to%20connect."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full sm:w-auto px-6 py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black text-xs border-2 border-[#0b1120] shadow-[3px_3px_0px_#0b1120] flex items-center justify-center gap-2 transition-all"
+                    className="w-full sm:w-auto px-6 py-3.5 bg-[#c6f432] hover:bg-[#b5e021] text-[#141414] rounded-xl font-black text-xs border-2 border-[#141414] shadow-[0_3px_0_#141414] flex items-center justify-center gap-2 transition-all"
                   >
                     <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
                   </a>
@@ -787,7 +787,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 <motion.button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs font-black text-gray-500 hover:text-[#0b1120] underline transition-colors"
+                  className="text-xs font-black text-gray-500 hover:text-[#141414] underline transition-colors"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.7, duration: 0.25 }}
@@ -800,11 +800,11 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
 
           {/* Sticky footer for step actions */}
           {step === 'details' && (
-            <div className="shrink-0 border-t-2 border-[#0b1120]/10 bg-white px-4 sm:px-5 py-3">
+            <div className="shrink-0 border-t-2 border-[#141414]/10 bg-white px-4 sm:px-5 py-3">
               <button
                 type="button"
                 onClick={handleNextToSlot}
-                className="w-full py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black text-base border-[2.5px] border-[#0b1120] shadow-[4px_4px_0px_#0b1120] active:translate-y-0.5 active:shadow-[2px_2px_0px_#0b1120] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 bg-[#c6f432] hover:bg-[#b5e021] text-[#141414] rounded-full font-black text-base border-[2.5px] border-[#141414] shadow-[0_4px_0_#141414] active:translate-y-0.5 active:shadow-[0_2px_0_#141414] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Choose 15-Minute Slot</span>
                 <ArrowRight className="w-5 h-5" />
@@ -813,11 +813,11 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
           )}
 
           {step === 'slot' && (
-            <div className="shrink-0 border-t-2 border-[#0b1120]/10 bg-white px-4 sm:px-5 py-3 flex items-center gap-3">
+            <div className="shrink-0 border-t-2 border-[#141414]/10 bg-white px-4 sm:px-5 py-3 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setStep('details')}
-                className="px-5 py-3.5 bg-white text-gray-700 border-2 border-[#0b1120] rounded-xl font-black text-sm hover:bg-gray-50 flex items-center gap-1.5 transition-colors"
+                className="px-5 py-3.5 bg-white text-gray-700 border-2 border-[#141414] rounded-xl font-black text-sm hover:bg-gray-50 flex items-center gap-1.5 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" /> Back
               </button>
@@ -826,7 +826,7 @@ export default function BookingModal1on1({ isOpen, onClose, defaultPlan, default
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmBooking}
-                className="flex-1 py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black text-base border-[2.5px] border-[#0b1120] shadow-[4px_4px_0px_#0b1120] active:translate-y-0.5 active:shadow-[2px_2px_0px_#0b1120] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                className="flex-1 py-3.5 bg-[#c6f432] hover:bg-[#b5e021] text-[#141414] rounded-full font-black text-base border-[2.5px] border-[#141414] shadow-[0_4px_0_#141414] active:translate-y-0.5 active:shadow-[0_2px_0_#141414] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {submitting ? (
                   <span>Confirming your slot...</span>

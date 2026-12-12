@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState, useRef } from 'react'
 import { useUserData } from '@/components/UserDataProvider'
@@ -538,6 +539,13 @@ export default function Header({ userName, userRole }: HeaderProps) {
                       <button role="switch" aria-checked={pushOn} aria-label="Push notifications" className={`gz-switch ${pushOn ? 'on' : ''}`} onClick={() => onPushChange(!pushOn)}>
                         <i />
                       </button>
+                    </div>
+                  )}
+                  {(currentUserRole === 'MANAGER' || currentUserRole === 'MODERATOR') && (
+                    <div className="gz-notif__foot">
+                      <Link className="gz-link-btn" href="/manage/notifications" onClick={() => setShowNotif(false)}>
+                        Manage notifications
+                      </Link>
                     </div>
                   )}
                 </section>

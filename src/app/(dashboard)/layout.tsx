@@ -1,7 +1,9 @@
 import './redesign.css'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { getFullSession } from '@/lib/auth'
+import { DASHBOARD_PREVIEW_COOKIE } from '@/lib/dashboard-preview'
+import Shell from '@/components/dashboard-v2/Shell'
 import Sidebar from '@/components/layout/Sidebar'
 import Header from '@/components/layout/Header'
 import MobileBottomNav from '@/components/layout/MobileBottomNav'
@@ -56,32 +58,44 @@ export default async function DashboardLayout({
     return <IdentitySetupBlocker user={session} />
   }
 
+  const preview = cookies().get(DASHBOARD_PREVIEW_COOKIE)?.value === '1'
+
   return (
     <UserDataProvider>
       <TourProvider>
-        <div className="dashboard-layout">
-          <Sidebar
-            userRole={session.role}
-            userName={session.name}
-            userEmail={session.email}
-          />
-          <div className="dashboard-main-container">
-            <Header userName={session.name} userRole={session.role} />
-            <main className="dashboard-scroll-region">
+        {preview ? (
+          <div className="dashboard-v2-feature-scroll">
+            <Shell featurePage>
               {children}
-            </main>
+            </Shell>
             <GenieWidget userRole={session.role} userName={session.name} />
             <GenieAgentAlerts userRole={session.role} />
-            <MobileBottomNav userRole={session.role} />
           </div>
-          <LoadingFactsHydrator />
-          <UpdateOverlay />
-          <DynamicPromptBlocker />
-          <UserJourneyTracker enableDetailedLogs={session.enableDetailedLogs} />
-          <PushNotificationSetup />
-          <GlobalUploadProgressModal />
-          {(session.role === 'MANAGER' || session.role === 'STUDENT') && <SupportCallListener role={session.role} />}
-        </div>
+        ) : (
+          <div className="dashboard-layout">
+            <Sidebar
+              userRole={session.role}
+              userName={session.name}
+              userEmail={session.email}
+            />
+            <div className="dashboard-main-container">
+              <Header userName={session.name} userRole={session.role} />
+              <main className="dashboard-scroll-region">
+                {children}
+              </main>
+              <GenieWidget userRole={session.role} userName={session.name} />
+              <GenieAgentAlerts userRole={session.role} />
+              <MobileBottomNav userRole={session.role} />
+            </div>
+          </div>
+        )}
+        <LoadingFactsHydrator />
+        <UpdateOverlay />
+        <DynamicPromptBlocker />
+        <UserJourneyTracker enableDetailedLogs={session.enableDetailedLogs} />
+        <PushNotificationSetup />
+        <GlobalUploadProgressModal />
+        {(session.role === 'MANAGER' || session.role === 'STUDENT') && <SupportCallListener role={session.role} />}
       </TourProvider>
     </UserDataProvider>
   )

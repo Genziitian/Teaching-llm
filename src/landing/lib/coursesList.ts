@@ -1,25 +1,6 @@
 import { supabase } from '@/landing/lib/supabase';
 import type { CourseCardData } from '@/landing/components/CourseCard';
 
-/** Card/list fields only — skip cohort text, learn, outcomes, pricing JSON. */
-const COURSE_LIST_COLUMNS = [
-  'id',
-  'name',
-  'description',
-  'subject',
-  'price',
-  'discountPrice',
-  'isPinned',
-  'isBundle',
-  'bundleCourses',
-  'tags',
-  'startDate',
-  'courseCategory',
-  'term',
-  'exam_stages',
-  'active',
-].join(',');
-
 export const DEFAULT_EXAM_VISIBILITY: Record<string, string[]> = {
   Qualifier: ['Qualifier'],
   'Re-attempt': ['Re-attempt'],
@@ -59,20 +40,17 @@ export async function loadCoursesCatalog(): Promise<CoursesCatalog> {
   if (inflight) return inflight;
 
   inflight = (async () => {
-    const [{ data: coursesData, error: coursesError }, { data: visData }] = await Promise.all([
-      supabase
-        .from('courses')
-        .select(COURSE_LIST_COLUMNS)
-        .or('active.is.null,active.eq.true')
-        .order('isPinned', { ascending: false })
-        .order('created_at', { ascending: false }),
+    const [response, { data: visData }] = await Promise.all([
+      fetch('/api/site/courses'),
       supabase.from('settings').select('value').eq('key', 'exam_visibility').maybeSingle(),
     ]);
 
-    if (coursesError) throw coursesError;
+    if (!response.ok) throw new Error('Could not load courses');
+    const { courses } = await response.json() as { courses: CourseCardData[] };
+    const orderedCourses = [...courses].sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)));
 
     const catalog: CachedCatalog = {
-      courses: (coursesData || []) as unknown as CourseCardData[],
+      courses: orderedCourses,
       examVisibility: parseExamVisibility(visData?.value),
       fetchedAt: Date.now(),
     };

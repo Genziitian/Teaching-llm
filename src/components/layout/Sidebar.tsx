@@ -185,17 +185,6 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
-    href: '/manage/notifications',
-    label: 'Notifications',
-    roles: ['MANAGER', 'MODERATOR'],
-    icon: (
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
-    ),
-  },
-  {
     href: '/announcements',
     label: 'Announcements',
     roles: ['STUDENT', 'MANAGER', 'MODERATOR'],
@@ -292,7 +281,7 @@ const NAV_GROUPS: { title: string; hrefs: string[] }[] = [
   { title: 'Learn', hrefs: ['/dashboard', '/courses', '/live', '/lesson-studio', '/calendar', '/free-resources'] },
   { title: 'Explore', hrefs: ['/courses/explore', QUIZ_LAB_URL, '/jobs'] },
   { title: 'Connect', hrefs: ['/community', '/announcements', '/support', '/feedback'] },
-  { title: 'Manage', hrefs: ['/manage', '/manage/notifications', '/manage/coupons', '/manage/employees', '/manage/one-on-one', '/manage/storefront-tools'] },
+  { title: 'Manage', hrefs: ['/manage', '/manage/coupons', '/manage/employees', '/manage/one-on-one', '/manage/storefront-tools'] },
   { title: 'Admin', hrefs: ['/admin', '/transactions', '/data-analysis'] },
   { title: 'Company', hrefs: ['/company/about-us'] },
 ]

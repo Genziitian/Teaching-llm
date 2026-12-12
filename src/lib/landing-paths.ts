@@ -1,5 +1,5 @@
 // Public storefront landing site paths. Shared by middleware and the root layout.
-export const LANDING_PATHS = ['/about', '/contact', '/blog', '/docs', '/careers', '/one-to-one', '/1-on-1', '/ecosystem', '/explore', '/syllabus', '/resources', '/tools', '/access-pdf', '/newsletter', '/knowledge', '/cart', '/checkout', '/refer', '/terms', '/privacy', '/refund', '/payment-success', '/payment-failed', '/verify', '/employee', '/graded-assignment']
+export const LANDING_PATHS = ['/home-v2', '/home-v3', '/about', '/contact', '/blog', '/docs', '/careers', '/one-to-one', '/1-on-1', '/ecosystem', '/explore', '/syllabus', '/resources', '/tools', '/access-pdf', '/newsletter', '/knowledge', '/cart', '/checkout', '/refer', '/terms', '/privacy', '/refund', '/payment-success', '/payment-failed', '/verify', '/employee', '/graded-assignment', '/launchpad']
 
 // pSEO pages are served by the landing catch-all at root URLs. Only these slug shapes are public
 // (from the storefront pSEO slug rules), so unknown URLs still go through the normal login check.

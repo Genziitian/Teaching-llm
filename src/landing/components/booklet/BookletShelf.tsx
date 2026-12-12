@@ -9,7 +9,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       onClick={onClick}
       className={`whitespace-nowrap rounded-full border-2 px-4 py-1.5 text-xs font-black transition-all ${
-        active ? 'border-[#0b1120] bg-[#0b1120] text-white shadow-[3px_3px_0px_#8b5cf6]' : 'border-gray-200 bg-white text-gray-600 hover:border-[#0b1120] hover:text-[#0b1120]'
+        active ? 'border-[#141414] bg-[#141414] text-white' : 'border-gray-200 bg-white text-gray-600 hover:border-[#0b1120] hover:text-[#0b1120]'
       }`}
     >
       {children}
@@ -21,7 +21,7 @@ function SectionHead({ title, note, count }: { title: string; note?: string; cou
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-2 border-b-[3px] border-dashed border-gray-200 pb-3">
       <div>
-        <h2 className="text-2xl font-black text-[#0b1120] lg:text-3xl">{title}</h2>
+        <h2 className="text-2xl font-bold text-[#141414] lg:text-3xl" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>{title}</h2>
         {note && <p className="text-sm font-medium text-gray-500">{note}</p>}
       </div>
       <span className="rounded-full border-2 border-[#0b1120] bg-white px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#0b1120]">

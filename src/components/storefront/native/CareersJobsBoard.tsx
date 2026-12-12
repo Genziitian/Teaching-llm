@@ -28,7 +28,7 @@ export default function CareersJobsBoard() {
           const chips = [r.type, r.mode, r.pay, ...r.tags].filter(Boolean)
           const meta = [r.location, r.experience, r.openings ? `${r.openings} opening${r.openings > 1 ? 's' : ''}` : '', r.deadline ? `Apply by ${new Date(r.deadline).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''].filter(Boolean)
           return (
-            <div key={r.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 18, background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div key={r.id} className="gz-job-card" style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 18, background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{ width: 44, height: 44, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface-2)', display: 'grid', placeItems: 'center', fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', flexShrink: 0 }}>
                   {r.title.trim().charAt(0).toUpperCase()}
@@ -51,8 +51,8 @@ export default function CareersJobsBoard() {
                 </div>
               )}
               <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-                <button style={{ ...btn, flex: 1, padding: '10px 16px' }} onClick={() => setActive(r)}>Apply</button>
-                <button style={{ ...btn, background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--border)', padding: '6px 14px', fontSize: 13, fontWeight: 500, alignSelf: 'center' }} onClick={() => setDetail(r)}>Details</button>
+                <button className="gz-job-apply" style={{ ...btn, flex: 1, padding: '10px 16px' }} onClick={() => setActive(r)}>Apply</button>
+                <button className="gz-job-details" style={{ ...btn, background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--border)', padding: '6px 14px', fontSize: 13, fontWeight: 500, alignSelf: 'center' }} onClick={() => setDetail(r)}>Details</button>
               </div>
             </div>
           )

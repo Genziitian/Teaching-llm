@@ -183,8 +183,14 @@ export default function BookletCard({ booklet, index = 0 }: { booklet: Booklet; 
   const free = booklet.price <= 0;
   const save = booklet.mrp > booklet.price ? booklet.mrp - booklet.price : 0;
   const btnClass =
-    'mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border-[3px] px-5 py-3 text-sm font-black transition-all hover:-translate-x-0.5 hover:-translate-y-0.5';
-  const btnStyle = { borderColor: INK, background: free ? '#10b981' : INK, color: '#fff', boxShadow: `4px 4px 0 ${free ? INK : '#f59e0b'}` };
+    'mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-[15px] font-bold transition-all hover:-translate-y-0.5';
+  const btnStyle = {
+    borderColor: '#141414',
+    background: free ? '#c6f432' : '#141414',
+    color: free ? '#141414' : '#fff',
+    boxShadow: `0 4px 0 ${free ? '#141414' : '#c6f432'}`,
+    fontFamily: "'Fraunces', Georgia, serif",
+  };
   const Icon = free && booklet.action === 'pdf' ? Download : ArrowRight;
   const disabled = !cta.href;
 
@@ -200,7 +206,7 @@ export default function BookletCard({ booklet, index = 0 }: { booklet: Booklet; 
         </div>
         {booklet.description && <p className="mt-1.5 text-sm font-medium leading-relaxed text-gray-600">{booklet.description}</p>}
         <div className="mt-auto flex items-end gap-2 pt-3">
-          <span className="text-3xl font-black text-[#0b1120]">{free ? 'Free' : `₹${booklet.price}`}</span>
+          <span className="text-3xl font-bold text-[#141414]" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>{free ? 'Free' : `₹${booklet.price}`}</span>
           {booklet.mrp > booklet.price && <span className="pb-1 text-sm font-bold text-gray-400 line-through">₹{booklet.mrp}</span>}
           {save > 0 && !free && <span className="mb-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-black uppercase text-amber-800">Save ₹{save}</span>}
         </div>

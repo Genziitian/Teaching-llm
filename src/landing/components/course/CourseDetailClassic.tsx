@@ -1,7 +1,7 @@
 'use client';
 import React, { useRef, useState } from 'react';
 import ShareCourseButton from '@/landing/components/course/ShareCourseButton';
-import { Link, useNavigate } from '@/landing/shims/router';
+import { Link } from '@/landing/shims/router';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Award, 
@@ -34,7 +34,6 @@ export interface CourseDetailClassicProps {
 }
 
 export default function CourseDetailClassic({ course }: CourseDetailClassicProps) {
-  const navigate = useNavigate();
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [cohortExpanded, setCohortExpanded] = useState(false);
   const enrollRef = useRef<HTMLAnchorElement>(null);
@@ -47,7 +46,7 @@ export default function CourseDetailClassic({ course }: CourseDetailClassicProps
   return (
     <div className="min-h-screen bg-white pb-24 md:pb-24">
       {/* Hero Header */}
-      <div className="bg-[#0b1120] text-white pt-20 pb-8 px-4 md:pt-24 md:pb-12 md:px-6 relative overflow-hidden">
+      <div className="site-course-hero bg-[#0b1120] text-white px-4 md:px-6 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500 rounded-full blur-[120px] translate-x-1/2 -translate-y-1/2"></div>
         </div>
@@ -57,13 +56,12 @@ export default function CourseDetailClassic({ course }: CourseDetailClassicProps
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
           >
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
+            <Link
+              to="/explore/courses"
               className="inline-flex items-center gap-2 text-sm md:text-base text-gray-400 hover:text-white font-medium mb-5 md:mb-8 transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to Courses
-            </button>
+              <ArrowLeft className="w-4 h-4" /> All courses
+            </Link>
             
             <div className="flex gap-2 mb-4 md:mb-6">
               {course.subject && (
@@ -181,9 +179,9 @@ export default function CourseDetailClassic({ course }: CourseDetailClassicProps
                 <Link
                   ref={enrollRef}
                   to={checkoutPath}
-                  className="w-full py-3 md:py-3.5 bg-[#0b1120] text-white rounded-2xl font-semibold text-sm md:text-base hover:bg-blue-600 transition-all flex items-center justify-center gap-2 shadow-sm active:translate-y-1 text-center"
+                  className="site-action w-full py-3 md:py-3.5 bg-[#0b1120] text-white rounded-2xl font-semibold text-sm md:text-base hover:bg-blue-600 transition-all flex items-center justify-center gap-2 shadow-sm active:translate-y-1 text-center"
                 >
-                  Enroll Now <ChevronRight className="w-5 h-5" />
+                  Go to checkout <ChevronRight className="w-5 h-5" />
                 </Link>
               </div>
             </div>

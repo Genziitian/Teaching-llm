@@ -116,7 +116,7 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f] selection:bg-blue-100 overflow-x-hidden">
       {/* Hero */}
-      <section className="relative px-6 pt-28 pb-14 md:pt-36 md:pb-20 text-center">
+      <section className="site-public-hero relative px-6 pt-28 pb-14 md:pt-36 md:pb-20 text-center">
         <div className="relative max-w-2xl mx-auto">
           <Reveal>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-black/10 text-xs font-semibold text-gray-600 mb-6">

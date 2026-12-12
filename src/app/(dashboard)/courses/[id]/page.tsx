@@ -13,6 +13,7 @@ import { useTheme } from '@/components/ThemeProvider'
 import { useLoadingFact } from '@/hooks/useLoadingFact'
 import LoadingFactCard from '@/components/ui/LoadingFactCard'
 import HomeworkBanner from '@/components/courses/HomeworkBanner'
+import { useDashboardPreview } from '@/components/dashboard-v2/PreviewContext'
 
 interface ContentItem {
   id: string
@@ -92,6 +93,7 @@ function courseArtFor(c: any): string {
 
 export default function CourseDetailPage() {
   const params = useParams()
+  const preview = useDashboardPreview()
   const router = useRouter()
   const { resolvedTheme } = useTheme()
   const [course, setCourse] = useState<CourseDetail | null>(null)
@@ -716,11 +718,11 @@ export default function CourseDetailPage() {
               )}
               <div style={{ display: 'flex', gap: '16px', marginTop: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
                 {course.subject && (
-                  <span style={{ background: coursePalette.badgeBg, color: coursePalette.badgeText, padding: '4px 12px', borderRadius: '14px', fontSize: '12px', fontWeight: '500' }}>
+                  <span className="gz-chead-level" style={{ background: coursePalette.badgeBg, color: coursePalette.badgeText, padding: '4px 12px', borderRadius: '14px', fontSize: '12px', fontWeight: '500' }}>
                     {course.subject}
                   </span>
                 )}
-                <span style={{ color: coursePalette.secondaryText, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span className="gz-chead-counts" style={{ color: coursePalette.secondaryText, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   {course._count?.topics || 0} topic{(course._count?.topics !== 1) ? 's' : ''} &middot; {course._count?.lectures || 0} lecture{(course._count?.lectures !== 1) ? 's' : ''} &middot; {course._count?.materials || 0} material{(course._count?.materials !== 1) ? 's' : ''}
                 </span>
                 {course.expiresAt && (
@@ -745,10 +747,12 @@ export default function CourseDetailPage() {
                     })()}
                   </span>
                 )}
-                  <span style={{ background: coursePalette.badgeBg, color: coursePalette.badgeText, padding: '4px 12px', borderRadius: '14px', fontSize: '12px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {course.teacherName && (
+                  <span className="gz-chead-teacher" style={{ background: coursePalette.badgeBg, color: coursePalette.badgeText, padding: '4px 12px', borderRadius: '14px', fontSize: '12px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    Teacher Name: {course.teacherName}
+                    {preview ? course.teacherName : `Teacher Name: ${course.teacherName}`}
                   </span>
+                  )}
 
                 {/* Upgrade Button for Recorded users perfectly inline */}
                 {course.enrollmentType === 'RECORDED' && course.liveUpgradePrice && (
@@ -893,7 +897,7 @@ export default function CourseDetailPage() {
       `}} />
 
       {/* Tab Navigation and Search/Filter Bar */}
-      <div style={{
+      <div className="gz-ctabbar" style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -904,7 +908,7 @@ export default function CourseDetailPage() {
         paddingBottom: '0px'
       }}>
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '32px', rowGap: 0, flexWrap: 'nowrap', flex: '1 1 auto', minWidth: 0, overflowX: 'auto' }}>
+        <div className="gz-ctabs" style={{ display: 'flex', gap: '32px', rowGap: 0, flexWrap: 'nowrap', flex: '1 1 auto', minWidth: 0, overflowX: 'auto' }}>
           {(['lectures', 'materials', 'homework', 'community', 'help', 'about'] as const).map(tab => {
             const isActive = tab !== 'community' && activeSectionTab === tab;
             return (
@@ -947,7 +951,7 @@ export default function CourseDetailPage() {
 
         {/* Search (only visible for Lectures/Materials tabs) */}
         {(activeSectionTab === 'lectures' || activeSectionTab === 'materials') && (
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', flex: isNative ? 1 : '0 0 260px', minWidth: isNative ? '100%' : '220px', justifyContent: 'flex-end', paddingBottom: '8px' }}>
+          <div className="gz-csearch" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', flex: isNative ? 1 : '0 0 260px', minWidth: isNative ? '100%' : '220px', justifyContent: 'flex-end', paddingBottom: '8px' }}>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: '1 1 220px', minWidth: '180px', maxWidth: '260px' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" strokeWidth="2.5" style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }}>
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -955,7 +959,7 @@ export default function CourseDetailPage() {
               <input
                 type="text"
                 className="form-input search-input-hover"
-                placeholder="Search lecture..."
+                placeholder={activeSectionTab === 'materials' ? 'Search materials...' : 'Search lectures...'}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 style={{
@@ -1058,13 +1062,17 @@ export default function CourseDetailPage() {
                     }}
                   />
                 )}
-                <div className="card empty-state" style={{ padding: '48px' }}>
+                <div className="card empty-state gz-cempty" style={{ padding: '48px' }}>
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" style={{ marginBottom: '12px' }}>
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                   </svg>
-                  <p style={{ fontSize: '15px', fontWeight: '500', marginBottom: '4px' }}>No matches found</p>
+                  <p style={{ fontSize: '15px', fontWeight: '500', marginBottom: '4px' }}>
+                    {searchQuery.trim() ? 'No matches found' : activeSectionTab === 'materials' ? 'No materials yet' : 'No lectures yet'}
+                  </p>
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                    Try refining your search query or sorting options.
+                    {searchQuery.trim()
+                      ? 'Try a different word, or clear the search.'
+                      : `${activeSectionTab === 'materials' ? 'Notes and files' : 'Lectures'} will show up here as your instructor adds them.`}
                   </p>
                 </div>
               </div>

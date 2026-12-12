@@ -3,6 +3,7 @@ import { jwtVerify } from 'jose'
 import { checkRateLimit, isMaintenanceModeActive } from '@/lib/ratelimit'
 import { canBypassMaintenance } from '@/lib/maintenance-access'
 import { isLandingPage } from '@/lib/landing-paths'
+import { DASHBOARD_PREVIEW_COOKIE, getDashboardPreviewDestination } from '@/lib/dashboard-preview'
 
 const PUBLIC_PATHS = ['/login', '/terminated', '/api/maintenance-status', '/api/external-enroll', '/api/analytics/compute', '/api/app-version', '/download', '/error/']
 // Public storefront landing site paths live in '@/lib/landing-paths'
@@ -276,6 +277,20 @@ export async function middleware(request: NextRequest) {
     }
     const response = getLoginRedirectResponse(request)
     response.cookies.delete(COOKIE_NAME)
+    return response
+  }
+
+  if ((method === 'GET' || method === 'HEAD') && (pathname === '/v2' || pathname.startsWith('/v2/'))) {
+    const destination = getDashboardPreviewDestination(pathname)
+    const url = request.nextUrl.clone()
+    if (destination) url.pathname = destination
+    const response = destination ? NextResponse.redirect(url) : NextResponse.next()
+    response.cookies.set(DASHBOARD_PREVIEW_COOKIE, '1', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+    })
     return response
   }
 

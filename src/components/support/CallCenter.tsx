@@ -101,6 +101,8 @@ export default function CallCenter() {
         </div>
       </div>
 
+      <div id="support-incoming-queue" aria-live="polite" />
+
       {tab === 'directory' && !selected && (
         <div className="gz-sp-box">
           <label htmlFor="cc-search" className="gz-sp-eyebrow">Find a student</label>

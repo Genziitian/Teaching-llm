@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept B · The Term · Gen-Z IITian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap" />
+<style>
+:root{--lime:#c6f432;--cobalt:#2546f5;--ink:#0e0e0f;--coral:#ff6b4a;--muted:#6b6a64;--hair:rgba(20,20,20,.09);--dhair:rgba(255,255,255,.1);
+--serif:'Fraunces',Georgia,serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.m{display:inline-block;width:1em;height:1em;vertical-align:-.14em;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.m:hover{transform:translateY(-8px) rotate(-10deg)}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.03em;margin:0}
+.kick{font:600 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 24px;border-radius:999px;font:600 15px var(--sans);transition:transform .2s,box-shadow .2s;cursor:pointer;border:1px solid transparent}
+.btn:hover{transform:translateY(-2px)}
+.btn-lime{background:var(--lime);color:var(--ink);box-shadow:0 0 0 0 rgba(198,244,50,.5)}.btn-lime:hover{box-shadow:0 10px 40px -6px rgba(198,244,50,.6)}
+.btn-line{border-color:rgba(255,255,255,.25);color:#fff}.btn-line:hover{border-color:#fff}
+.btn-ink{background:var(--ink);color:#fff}
+
+/* ---------- dark hero ---------- */
+.dark{position:relative;background:var(--ink);color:#fff;overflow:hidden;border-radius:0 0 48px 48px}
+.dark:before{content:'';position:absolute;left:50%;bottom:-380px;width:1400px;height:720px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(198,244,50,.5),rgba(37,70,245,.35) 55%,transparent);filter:blur(10px);pointer-events:none}
+.dark:after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:24px 24px;-webkit-mask-image:radial-gradient(60% 60% at 50% 30%,#000,transparent);mask-image:radial-gradient(60% 60% at 50% 30%,#000,transparent);pointer-events:none}
+.dark>*{position:relative;z-index:1}
+nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+.logo{display:flex;align-items:center;gap:8px;font:700 18px var(--serif)}
+.links{display:flex;gap:28px;font-size:14px;color:#a5a5a0}.links a:hover{color:#fff}
+.hero{text-align:center;padding:72px 0 40px}
+.count{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--dhair);background:rgba(255,255,255,.04);font-size:13px;color:#cfcfca}
+.count b{display:inline-flex;gap:3px}.count b span{display:grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:7px;background:#fff;color:var(--ink);font:600 13px var(--mono)}
+.hero h1{font-size:clamp(46px,7vw,104px);line-height:.98;max-width:13ch;margin:26px auto 22px}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero p{max-width:52ch;margin:0 auto 34px;font-size:18px;line-height:1.55;color:#a9a9a3}
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+/* term ruler */
+.ruler{margin:72px auto 0;max-width:1080px;padding-bottom:90px}
+.rl{position:relative;display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
+.rl div{position:relative;height:64px;border-radius:14px;border:1px solid var(--dhair);background:rgba(255,255,255,.03);display:flex;align-items:flex-end;padding:8px;font:500 11px var(--mono);color:#77776f;transition:background .3s,transform .3s}
+.rl div:hover{transform:translateY(-4px);background:rgba(255,255,255,.08)}
+.rl .done{background:rgba(198,244,50,.16);border-color:rgba(198,244,50,.4);color:var(--lime)}
+.rl .now{background:var(--lime);color:var(--ink);border-color:var(--lime);box-shadow:0 0 40px -6px rgba(198,244,50,.7)}
+.rl .exam:after{content:attr(data-e);position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--coral);color:#fff;font:600 10.5px var(--mono)}
+.you{position:absolute;top:-70px;transform:translateX(-50%);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-8px)}}
+.rlegend{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:#8a8a85}
+
+/* ---------- journey ---------- */
+section{padding:120px 0}
+.head{max-width:700px;margin:0 auto 64px;text-align:center}.head h2{font-size:clamp(36px,4.4vw,60px);line-height:1.04;margin:12px 0 14px}.head p{margin:0;color:var(--muted);font-size:17px;line-height:1.55}
+.journey{display:grid;grid-template-columns:320px 1fr;gap:56px;align-items:start}
+.steps{position:sticky;top:40px;display:grid;gap:6px}
+.step{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;cursor:pointer;transition:background .25s}
+.step:hover{background:#f5f5f1}
+.step i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--hair);font:600 12px var(--mono);font-style:normal;transition:all .3s}
+.step b{display:block;font:700 19px var(--serif)}.step small{color:var(--muted);font-size:13px}
+.step.on{background:var(--ink);color:#fff}.step.on small{color:#9a9a94}.step.on i{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.panels{display:grid;gap:22px}
+.panel{min-height:420px;border-radius:32px;padding:40px;border:1px solid var(--hair);background:#fafaf7;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;scroll-margin-top:40px}
+.panel h3{font-size:34px;line-height:1.08;margin:12px 0 12px}.panel p{color:var(--muted);line-height:1.6;margin:0 0 18px}
+.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.panel li{display:flex;gap:10px;font-size:15px}.panel li:before{content:'→';color:var(--cobalt);font-weight:700}
+.p2{background:#f1f4ff}.p3{background:#fff3ef}.p4{background:var(--ink);color:#fff;border-color:var(--ink)}.p4 p{color:#a9a9a3}.p4 li:before{color:var(--lime)}
+.mock{position:relative;border-radius:22px;background:#fff;border:1px solid var(--hair);box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 60px -30px rgba(20,20,20,.3);padding:18px}
+.p4 .mock{background:#1a1a1c;border-color:#2a2a2e}
+.mock .mm{position:absolute;right:-18px;top:-26px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.15))}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:#f6f6f2;margin-top:8px;font-size:13.5px}
+.p4 .row{background:#242427}
+.row span{font:600 11px var(--mono);color:var(--cobalt)}.p4 .row span{color:var(--lime)}
+.row em{margin-left:auto;font-style:normal;font:600 11px var(--mono);padding:3px 8px;border-radius:999px;background:var(--lime);color:var(--ink)}
+.mt{font:700 18px var(--serif)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:14px}
+.bars i{flex:1;border-radius:8px 8px 4px 4px;background:#dfe5ff}.bars i.h{background:var(--cobalt)}
+
+/* ---------- levels path ---------- */
+.path{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.path:before{content:'';position:absolute;top:58px;left:10%;right:10%;border-top:2px dashed #d8d8d0}
+.lv{position:relative;text-align:center;padding:0 10px}
+.lv .orb{width:116px;height:116px;margin:0 auto 22px;border-radius:50%;background:#fff;border:1px solid var(--hair);display:grid;place-items:center;box-shadow:0 20px 40px -24px rgba(20,20,20,.35);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.lv:hover .orb{transform:translateY(-8px) rotate(-6deg)}
+.lv small{font:600 11px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.lv h3{font-size:28px;margin:6px 0 8px}.lv p{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 14px}
+.lv .pr{font:700 22px var(--serif)}.lv .pr span{font:500 13px var(--sans);color:var(--muted)}
+.lv a{display:inline-block;margin-top:14px;font-weight:600;font-size:14px;border-bottom:2px solid var(--lime)}
+.lv.pop .orb{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 8px #fff,0 0 0 9px var(--hair),0 24px 50px -20px rgba(20,20,20,.5)}
+
+/* ---------- quote ---------- */
+.quote{position:relative;border-radius:40px;background:#f5f5f1;padding:90px 40px;text-align:center;overflow:hidden}
+.quote blockquote{font:600 clamp(26px,3.2vw,42px)/1.25 var(--serif);letter-spacing:-.02em;max-width:24ch;margin:0 auto 28px;transition:opacity .4s}
+.who{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}.who b{color:var(--ink)}
+.who i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cobalt);color:#fff;font:700 14px var(--serif);font-style:normal}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:28px}.dots button{width:8px;height:8px;border-radius:9px;border:0;background:#cfcfc8;cursor:pointer;transition:width .3s,background .3s;padding:0}.dots button.on{width:28px;background:var(--ink)}
+.qm1{position:absolute;left:40px;bottom:30px;transform:rotate(-12deg)}.qm2{position:absolute;right:50px;top:40px;transform:rotate(10deg)}
+
+/* ---------- final ---------- */
+.final{margin-top:120px;padding:110px 0 0;text-align:center}
+.final h2{font-size:clamp(44px,6vw,88px);line-height:1;max-width:12ch;margin:22px auto 20px}
+.final p{color:#a9a9a3;margin:0 0 34px;font-size:17px}
+.crew{display:flex;justify-content:center;align-items:flex-end;gap:0;margin-top:80px}
+.crew svg{margin:0 -6px -18px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.crew svg:hover{transform:translateY(-16px)}
+footer{display:flex;justify-content:space-between;padding:30px 28px 36px;font-size:13px;color:#77776f;border-top:1px solid var(--dhair);margin-top:0;position:relative;z-index:1}
+.tag{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 14px;border-radius:999px;background:var(--lime);color:var(--ink);font:600 11px var(--mono);letter-spacing:.08em}
+
+@media(max-width:900px){.links{display:none}.journey{grid-template-columns:1fr}.steps{position:static;grid-template-columns:1fr 1fr}.panel{grid-template-columns:1fr;padding:28px}.path{grid-template-columns:1fr 1fr;row-gap:48px}.path:before{display:none}.rl{grid-template-columns:repeat(7,1fr);row-gap:40px}section{padding:84px 0}}
+@media(max-width:560px){.wrap{padding:0 18px}.rl{grid-template-columns:repeat(5,1fr)}.rl div{height:50px}.path{grid-template-columns:1fr}.quote{padding:60px 22px;border-radius:28px}.dark{border-radius:0 0 28px 28px}.panel{border-radius:24px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="e"><ellipse cx="48" cy="62" rx="10" ry="12" fill="#fff"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#fff"/><circle cx="50" cy="63" r="5" fill="#141414"/><circle cx="74" cy="63" r="5" fill="#141414"/><path d="M70 82 q5 5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="gz"><g fill="#2546f5"><circle cx="40" cy="62" r="25"/><circle cx="62" cy="44" r="29"/><circle cx="84" cy="62" r="23"/><circle cx="60" cy="74" r="28"/></g><use href="#e"/></g>
+<g id="topper"><circle cx="60" cy="68" r="40" fill="#141414"/><path d="M28 30 l32 -14 l32 14 l-32 14z" fill="#141414"/><path d="M92 30 v16" stroke="#141414" stroke-width="4"/><circle cx="92" cy="49" r="4" fill="#c6f432"/><use href="#e"/></g>
+<g id="topperw"><circle cx="60" cy="68" r="40" fill="#fff"/><path d="M28 30 l32 -14 l32 14 l-32 14z" fill="#fff"/><path d="M92 30 v16" stroke="#fff" stroke-width="4"/><circle cx="92" cy="49" r="4" fill="#c6f432"/><ellipse cx="48" cy="62" rx="10" ry="12" fill="#141414"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#141414"/><circle cx="50" cy="63" r="5" fill="#fff"/><circle cx="74" cy="63" r="5" fill="#fff"/></g>
+<g id="doodle"><path d="M60 22 c30 0 44 24 44 50 c0 22 -18 32 -44 32 s-44 -10 -44 -32 c0 -26 14 -50 44 -50z" fill="#ff6b4a"/><path d="M24 42 q36 -16 72 0" stroke="#141414" stroke-width="6" fill="none" stroke-linecap="round"/><use href="#e"/></g>
+<g id="spark"><rect x="18" y="26" width="84" height="80" rx="34" fill="#c6f432"/><path d="M56 6 l-8 22 h12 l-6 16 l18 -24 h-12 l6 -14z" fill="#141414"/><use href="#e"/></g>
+</defs></svg>
+
+<div class="dark">
+  <div class="wrap">
+    <nav><a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 120 120"><use href="#gz"/></svg>Gen-Z IITian</a>
+      <div class="links"><a href="#">Courses</a><a href="#">Syllabus</a><a href="#">1:1 Program</a><a href="#">Resources</a><a href="#">Careers</a></div>
+      <a class="btn btn-line" style="height:42px" href="#">Log in</a></nav>
+
+    <header class="hero">
+      <span class="count"><b><span>12</span><span>D</span></b> until the September term starts</span>
+      <h1>Clear every term <svg class="m" viewBox="0 0 120 120"><use href="#gz"/></svg> of your IIT degree. <em>One week</em> <svg class="m" viewBox="0 0 120 120"><use href="#doodle"/></svg> at a time.</h1>
+      <p>Live lectures, PYQ drills and mentors who have cleared the same courses. For IIT Madras BS students at the Qualifier, Foundation and Diploma levels.</p>
+      <div class="ctas"><a class="btn btn-lime" href="#">Enrol for Sept term →</a><a class="btn btn-line" href="#journey">See how a term works</a></div>
+    </header>
+
+    <div class="ruler">
+      <div class="rl" id="rl"></div>
+      <div class="rlegend"><span>Week 0 · your blueprint</span><span>6K+ students on this plan</span><span>Week 12 · end term</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="journey"><div class="wrap">
+  <div class="head"><span class="kick" style="color:var(--cobalt)">How a term works</span><h2>One plan <svg class="m" viewBox="0 0 120 120"><use href="#gz"/></svg> from week 0 to exam day.</h2><p>Every course runs on the same plan, timed to the official IITM calendar. You always know what to do this week.</p></div>
+  <div class="journey">
+    <div class="steps" id="steps">
+      <a class="step on" href="#s1"><i>W0</i><span><b>Week 0</b><small>Your subject blueprint</small></span></a>
+      <a class="step" href="#s2"><i>W1</i><span><b>Weeks 1–12</b><small>Learn it live, practise it</small></span></a>
+      <a class="step" href="#s3"><i>Q</i><span><b>Before every quiz</b><small>Topic-wise PYQs</small></span></a>
+      <a class="step" href="#s4"><i>ET</i><span><b>End term</b><small>The revision sprint</small></span></a>
+    </div>
+    <div class="panels">
+      <div class="panel" id="s1"><div><span class="kick" style="color:var(--cobalt)">Week 0</span><h3>Your subject blueprint</h3><p>A week-by-week plan for every subject: what to watch, what to practise, and which topics carry the most marks.</p><ul><li>Marks weight per topic</li><li>What to skip, what to master</li></ul></div>
+        <div class="mock"><svg class="mm" width="70" height="70" viewBox="0 0 120 120"><use href="#topper"/></svg><div class="mt">Stats II · blueprint</div><div class="bars"><i style="height:40%"></i><i class="h" style="height:85%"></i><i style="height:55%"></i><i class="h" style="height:95%"></i><i style="height:35%"></i><i style="height:60%"></i></div><div class="row"><span>W4</span>Joint distributions<em>HIGH</em></div></div></div>
+      <div class="panel p2" id="s2"><div><span class="kick" style="color:var(--cobalt)">Weeks 1–12 · every day</span><h3>Learn it live, then practise it</h3><p>Interactive classes where you ask, answer and solve together. Every class recorded.</p><ul><li>Daily live classes + doubt room</li><li>Graded assignment help</li></ul></div>
+        <div class="mock"><svg class="mm" width="70" height="70" viewBox="0 0 120 120"><use href="#gz"/></svg><div class="mt">A typical weekday</div><div class="row"><span>7:00 pm</span>Live class · Maths II, Week 5</div><div class="row"><span>8:15 pm</span>Doubt room</div><div class="row"><span>9:00 pm</span>Practice · 10 questions</div></div></div>
+      <div class="panel p3" id="s3"><div><span class="kick" style="color:#c2401f">Before every quiz</span><h3>Topic-wise PYQs, last 5+ years</h3><p>Previous-year questions sorted by week and topic, with worked solutions, plus short notes for the night before.</p><ul><li>Quiz 1 · Quiz 2 · OPPE</li><li>Short notes per week</li></ul></div>
+        <div class="mock"><svg class="mm" width="70" height="70" viewBox="0 0 120 120"><use href="#doodle"/></svg><div class="mt">Quiz 2 · PYQs</div><div class="row"><span>W7</span>Bayes theorem · set 2<em>NEW</em></div><div class="row"><span>W6</span>Joint distributions</div><div class="row"><span>W5</span>Eigenvalues</div></div></div>
+      <div class="panel p4" id="s4"><div><span class="kick" style="color:var(--lime)">End term</span><h3>The revision sprint</h3><p>The most important topics, revision live classes, full mock papers and a revision blueprint.</p><ul><li>Full mock papers</li><li>Revision live classes</li></ul></div>
+        <div class="mock"><svg class="mm" width="70" height="70" viewBox="0 0 120 120"><use href="#spark"/></svg><div class="mt" style="color:#fff">Mock paper 2</div><div class="row"><span>Q1–10</span>Solved<em>34/40</em></div><div class="row"><span>Q11–20</span>Review weak topics</div><div class="row"><span>Next</span>Revision class · 6 pm</div></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="head"><span class="kick" style="color:var(--cobalt)">Courses</span><h2>Pick your level.</h2><p>Full terms or single subjects, for every stage of the IITM BS degree.</p></div>
+  <div class="path">
+    <div class="lv"><div class="orb"><svg width="72" height="72" viewBox="0 0 120 120"><use href="#topper"/></svg></div><small>START HERE</small><h3>Qualifier</h3><p>Maths I, Statistics I, CT, English I. Mock tests in the exact exam pattern.</p><div class="pr"><span>from </span>₹1,999</div><a href="#">Explore Qualifier →</a></div>
+    <div class="lv pop"><div class="orb"><svg width="72" height="72" viewBox="0 0 120 120"><use href="#doodle"/></svg></div><small>MOST ENROLLED</small><h3>Foundation</h3><p>Maths II, Statistics II, Python, English II and more. Quiz 1, Quiz 2, End Term, OPPE.</p><div class="pr"><span>from </span>₹999</div><a href="#">Explore Foundation →</a></div>
+    <div class="lv"><div class="orb"><svg width="72" height="72" viewBox="0 0 120 120"><use href="#spark"/></svg></div><small>DS + PROGRAMMING</small><h3>Diploma</h3><p>MLF, MLT, MLP, BDM, TDS, DBMS, PDSA, MAD, Java.</p><div class="pr"><span>from </span>₹3,499</div><a href="#">Explore Diploma →</a></div>
+    <div class="lv"><div class="orb"><svg width="72" height="72" viewBox="0 0 120 120"><use href="#gz"/></svg></div><small>BUILD &amp; SUBMIT</small><h3>Projects</h3><p>MAD I, MAD II, MLP and BDM projects. Reviews and viva prep.</p><div class="pr"><span>with </span>Diploma</div><a href="#">Explore Projects →</a></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="quote">
+    <svg class="qm1" width="80" height="80" viewBox="0 0 120 120"><use href="#spark"/></svg><svg class="qm2" width="70" height="70" viewBox="0 0 120 120"><use href="#topper"/></svg>
+    <span class="kick" style="color:var(--muted)">From people who sat the same exams</span>
+    <blockquote id="qt" style="margin-top:22px"></blockquote>
+    <div class="who"><i id="qi"></i><span><b id="qn"></b> · <span id="qm"></span></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</div></section>
+
+<div class="dark" style="border-radius:48px 48px 0 0">
+  <div class="wrap final">
+    <span class="count"><b><span>W0</span></b> Your blueprint is ready on day one</span>
+    <h2>Start the term <em style="font-style:normal;color:var(--lime)">ahead.</em></h2>
+    <p>Join tonight's live class. Every session is recorded.</p>
+    <div class="ctas"><a class="btn btn-lime" href="#">Enrol for Sept term →</a><a class="btn btn-line" href="#">Get the app</a></div>
+    <div class="crew"><svg width="110" height="110" viewBox="0 0 120 120"><use href="#topperw"/></svg><svg width="130" height="130" viewBox="0 0 120 120"><use href="#gz"/></svg><svg width="120" height="120" viewBox="0 0 120 120"><use href="#doodle"/></svg><svg width="110" height="110" viewBox="0 0 120 120"><use href="#spark"/></svg></div>
+  </div>
+  <footer><span>© 2026 Gen-Z IITian</span><span>Independent, not affiliated with IIT Madras.</span></footer>
+</div>
+<span class="tag">CONCEPT B · THE TERM</span>
+
+<script>
+// term ruler
+const rl=document.getElementById('rl');const E={4:'Quiz 1',8:'Quiz 2',12:'End term'};
+rl.innerHTML=Array.from({length:13},(_,i)=>`<div class="${i<5?'done':i===5?'now':''} ${E[i]?'exam':''}" data-e="${E[i]||''}">W${i}</div>`).join('');
+const now=rl.children[5];const you=document.createElementNS('http://www.w3.org/2000/svg','svg');you.setAttribute('viewBox','0 0 120 120');you.setAttribute('width','46');you.setAttribute('height','46');you.classList.add('you');you.innerHTML='<use href="#spark"/>';
+requestAnimationFrame(()=>{you.style.left=(now.offsetLeft+now.offsetWidth/2)+'px';rl.appendChild(you)});
+// journey steps follow scroll
+const steps=[...document.querySelectorAll('.step')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)steps.forEach(s=>s.classList.toggle('on',s.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.panel').forEach(p=>io.observe(p));
+// quotes
+const Q=[["The reattempt batch was a game changer. The mock tests were exactly like the real exam pattern and helped me clear comfortably.","Aryan Sharma","Cleared the Qualifier"],["Maths 2 concepts were tough, but the Foundation course simplified everything. The doubt sessions helped a lot.","Priya Patel","Foundation, Maths II"],["I am pursuing the Diploma now, and Gen-Z IITian has been with me since day one. Best notes and community.","Rohan Das","Diploma student"]];
+let k=0;const dots=document.getElementById('dots');dots.innerHTML=Q.map(()=>'<button aria-label="quote"></button>').join('');
+const show=i=>{k=i;const [q,n,m]=Q[i];qt.style.opacity=0;setTimeout(()=>{qt.textContent='“'+q+'”';qn.textContent=n;qm.textContent=m;qi.textContent=n[0];qt.style.opacity=1},200);[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))};
+[...dots.children].forEach((d,i)=>d.onclick=()=>show(i));show(0);setInterval(()=>show((k+1)%Q.length),6000);
+</script>
+</body>
+</html>

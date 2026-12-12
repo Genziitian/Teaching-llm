@@ -766,7 +766,7 @@ function ExploreStore() {
         flexWrap: 'wrap',
         marginTop: '0'
       }}>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="store-toolbar" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Help Button */}
           <a
             href="/support"
@@ -844,6 +844,7 @@ function ExploreStore() {
           {userData?.user?.role === 'MANAGER' && (
             <div style={{ position: 'relative' }}>
               <button
+                className="store-create"
                 onClick={() => setShowCreateDropdown(!showCreateDropdown)}
                 style={{
                   background: 'var(--primary)',
@@ -1048,7 +1049,7 @@ function ExploreStore() {
                   <ChevronRight className="chev" size={18} />
                 </Link>
                 <Link href="/my-transactions" className="store-mine-card">
-                  <span className="ic" style={{ background: 'linear-gradient(135deg, #f59e0b, #b45309)' }}><Receipt size={20} strokeWidth={2.2} /></span>
+                  <span className="ic store-mine-ic--alt" style={{ background: 'linear-gradient(135deg, #f59e0b, #b45309)' }}><Receipt size={20} strokeWidth={2.2} /></span>
                   <span><b>Transactions</b><span className="sub">Your payments and order history</span></span>
                   <ChevronRight className="chev" size={18} />
                 </Link>

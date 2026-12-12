@@ -1,8 +1,24 @@
 'use client';
-import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, AlertCircle, Sparkles, Clock, Layout } from 'lucide-react';
 
-const REATTEMPT_SYLLABUS = [
+import { useMemo, useState, type CSSProperties } from 'react';
+import { ArrowRight, ChevronDown, Search, X } from 'lucide-react';
+import { Link } from '@/landing/shims/router';
+import { Mascot, MascotSprite } from '@/landing/home-v3/Mascots';
+import { Frame, useReveal } from '@/landing/home-v3/HomeV3';
+import s from '@/landing/home-v3/home-v3.module.css';
+import y from './syllabus.module.css';
+
+/* IIT Madras BS syllabus, in the home page style. Data below is unchanged; only the layout is new. */
+
+type TopicSubject = { subject: string; topics: string[] };
+type GroupSubject = { subject: string; groups: { name: string; topics: string[] }[] };
+type WeekSubject = { subject: string; weeks: { week: number | string; topic: string }[] };
+type AnySubject = TopicSubject | GroupSubject | WeekSubject;
+
+type Program = 'Data Science' | 'Electronics';
+type Level = 'Reattempt' | 'Foundation' | 'Diploma' | 'Degree';
+
+const REATTEMPT_SYLLABUS: TopicSubject[] = [
   {
     subject: "Mathematics for Data Science I",
     topics: ["Set Theory", "Coordinate Geometry", "Quadratic Functions", "Polynomials"]
@@ -21,7 +37,7 @@ const REATTEMPT_SYLLABUS = [
   }
 ];
 
-const FOUNDATION_SYLLABUS = [
+const FOUNDATION_SYLLABUS: GroupSubject[] = [
   {
     subject: "Mathematics for Data Science I",
     groups: [
@@ -49,7 +65,7 @@ const FOUNDATION_SYLLABUS = [
     subject: "Statistics for Data Science II",
     groups: [
       { name: "Week 1–4: Foundations", topics: ["Multiple Random Variables", "Expectation", "Covariance", "Continuous Distributions"] },
-      { name: "Week 5-12: Advanced Methods", topics: ["Estimation", "Bayesian Methods", "Hypothesis Testing"] }
+      { name: "Week 5–12: Advanced Methods", topics: ["Estimation", "Bayesian Methods", "Hypothesis Testing"] }
     ]
   },
   {
@@ -77,7 +93,7 @@ const FOUNDATION_SYLLABUS = [
   }
 ];
 
-const DIPLOMA_SYLLABUS = [
+const DIPLOMA_SYLLABUS: WeekSubject[] = [
   {
     subject: "Database Management Systems",
     weeks: [
@@ -292,243 +308,347 @@ const QUIZ_2_MAPPING: Record<string, string> = {
   "Programming in Python": "No quiz",
 };
 
-const QuizBadge = ({ label, value, type }: { label: string, value: string, type: 'quiz1' | 'quiz2' }) => (
-  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 ${
-    type === 'quiz1' 
-      ? 'bg-blue-50 border-blue-100 text-blue-700' 
-      : 'bg-indigo-50 border-indigo-100 text-indigo-700'
-  }`}>
-    <span className="text-[10px] font-black uppercase tracking-wider opacity-60">{label}</span>
-    <span className="text-xs font-bold">{value}</span>
-  </div>
-);
+const LEVELS: { key: Level; label: string; note: string }[] = [
+  { key: 'Foundation', label: 'Foundation', note: 'Topics grouped by weeks' },
+  { key: 'Diploma', label: 'Diploma', note: 'Week-by-week plan' },
+  { key: 'Reattempt', label: 'Reattempt', note: 'Revision topics' },
+  { key: 'Degree', label: 'Degree', note: 'Coming soon' },
+];
 
-export default function Syllabus() {
-  const [course, setCourse] = useState('');
-  const [level, setLevel] = useState('');
-  const [openSubject, setOpenSubject] = useState<string | null>(null);
+const BY_LEVEL: Record<Level, AnySubject[]> = {
+  Foundation: FOUNDATION_SYLLABUS,
+  Diploma: DIPLOMA_SYLLABUS,
+  Reattempt: REATTEMPT_SYLLABUS,
+  Degree: [],
+};
 
-  const toggleSubject = (subject: string) => {
-    setOpenSubject(openSubject === subject ? null : subject);
-  };
+const quiz1 = (subject: string) => QUIZ_1_MAPPING[subject] || 'Week 1–4';
+const quiz2 = (subject: string) => QUIZ_2_MAPPING[subject];
 
+/** "Week 5–8" → [5, 8]; "No quiz" → null */
+function range(label?: string): [number, number] | null {
+  const m = label?.match(/(\d+)\D+(\d+)/);
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+const firstWeek = (w: number | string) => Number(String(w).match(/\d+/)?.[0] ?? 0);
+const inRange = (w: number | string, r: [number, number] | null) => !!r && firstWeek(w) >= r[0] && firstWeek(w) <= r[1];
+
+function topicsOf(item: AnySubject): string[] {
+  if ('topics' in item) return item.topics;
+  if ('groups' in item) return item.groups.flatMap((g) => g.topics);
+  return item.weeks.map((w) => w.topic);
+}
+const norm = (v: string) => v.toLowerCase().replace(/\s+/g, ' ').trim();
+
+function Mark({ text, q }: { text: string; q: string }) {
+  if (!q) return <>{text}</>;
+  const i = norm(text).indexOf(q);
+  if (i < 0) return <>{text}</>;
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 md:py-20 min-h-[70vh]">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl md:text-6xl font-black text-[#0b1120] mb-4 tracking-tight flex items-center justify-center gap-3">
-          <BookOpen className="w-10 h-10 md:w-12 md:h-12 text-blue-600" />
-          Syllabus
-        </h1>
-        <p className="text-lg md:text-xl text-gray-500 font-medium max-w-2xl mx-auto">
-          Deep dive into the curriculum. Stay structured, stay ahead.
-        </p>
-      </div>
+    <>
+      {text.slice(0, i)}
+      <mark className={y.mark}>{text.slice(i, i + q.length)}</mark>
+      {text.slice(i + q.length)}
+    </>
+  );
+}
 
-      <div className="bg-white rounded-[2rem] border-4 border-[#0b1120] shadow-[12px_12px_0px_#0b1120] p-6 md:p-10 mb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm font-black text-[#0b1120] uppercase tracking-wider">
-              <Layout className="w-4 h-4" />
-              Program
-            </label>
-            <div className="relative group">
-              <select
-                value={course}
-                onChange={(e) => {
-                  setCourse(e.target.value);
-                  setLevel('');
-                  setOpenSubject(null);
-                }}
-                className="w-full appearance-none bg-gray-50 border-3 border-gray-200 rounded-2xl px-5 py-4 font-bold text-[#0b1120] outline-none group-hover:border-[#0b1120] focus:border-[#0b1120] focus:ring-8 focus:ring-blue-50 transition-all cursor-pointer"
-              >
-                <option value="" disabled>Choose Course</option>
-                <option value="Data Science">Data Science</option>
-                <option value="Electronics">Electronics</option>
-              </select>
-              <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-[#0b1120]">
-                <ChevronDown className="w-6 h-6" />
-              </div>
-            </div>
-          </div>
+function SubjectCard({ item, index, open, onToggle, q }: { item: AnySubject; index: number; open: boolean; onToggle: () => void; q: string }) {
+  const q1 = quiz1(item.subject);
+  const q2 = quiz2(item.subject);
+  const r1 = range(q1);
+  const r2 = range(q2);
+  const count = topicsOf(item).length;
+  return (
+    <article className={`${y.subject} ${open ? y.subjectOpen : ''}`} style={{ '--i': index } as CSSProperties}>
+      <button type="button" className={y.subjectHead} onClick={onToggle} aria-expanded={open}>
+        <span className={y.num}>{String(index + 1).padStart(2, '0')}</span>
+        <span className={y.subjectMain}>
+          <h3><Mark text={item.subject} q={q} /></h3>
+          <span className={y.chips}>
+            <span className={`${y.chip} ${r1 ? y.q1 : y.none}`}>Quiz 1 · {q1}</span>
+            {q2 && <span className={`${y.chip} ${r2 ? y.q2 : y.none}`}>Quiz 2 · {q2}</span>}
+            <span className={y.chip}>{count} topics</span>
+          </span>
+        </span>
+        <span className={y.toggle} aria-hidden>
+          <ChevronDown size={20} />
+        </span>
+      </button>
 
-          {course === 'Data Science' && (
-            <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-500">
-              <label className="flex items-center gap-2 text-sm font-black text-[#0b1120] uppercase tracking-wider">
-                <Clock className="w-4 h-4" />
-                Level
-              </label>
-              <div className="relative group">
-                <select
-                  value={level}
-                  onChange={(e) => {
-                    setLevel(e.target.value);
-                    setOpenSubject(null);
-                  }}
-                  className="w-full appearance-none bg-gray-50 border-3 border-gray-200 rounded-2xl px-5 py-4 font-bold text-[#0b1120] outline-none group-hover:border-[#0b1120] focus:border-[#0b1120] focus:ring-8 focus:ring-blue-50 transition-all cursor-pointer"
-                >
-                  <option value="" disabled>Choose Level</option>
-                  <option value="Reattempt">Reattempt</option>
-                  <option value="Foundation">Foundation</option>
-                  <option value="Diploma">Diploma</option>
-                  <option value="Degree">Degree</option>
-                </select>
-                <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-[#0b1120]">
-                  <ChevronDown className="w-6 h-6" />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="transition-all duration-500">
-        {!course && (
-          <div className="flex flex-col items-center justify-center p-20 text-center bg-gray-50/50 rounded-[2.5rem] border-4 border-dashed border-gray-200">
-            <AlertCircle className="w-16 h-16 text-gray-300 mb-6" />
-            <h3 className="text-2xl font-black text-[#0b1120] mb-3">Begin Exploring</h3>
-            <p className="text-gray-500 font-bold max-w-sm">
-              Select your course and level above to see the path ahead.
-            </p>
-          </div>
-        )}
-
-        {course === 'Electronics' && (
-          <div className="flex flex-col items-center justify-center p-20 text-center bg-blue-50/40 rounded-[2.5rem] border-4 border-dashed border-blue-200">
-            <Sparkles className="w-16 h-16 text-blue-400 mb-6" />
-            <h3 className="text-2xl font-black text-[#0b1120] mb-3">Wait for it!</h3>
-            <p className="text-blue-600 font-bold max-w-md mx-auto">
-              Our Electronics syllabus is being crafted by industry experts and will be available very soon.
-            </p>
-          </div>
-        )}
-
-        {course === 'Data Science' && level && (
-          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
-            <div className="flex items-center justify-between mb-10 border-b-4 border-gray-100 pb-6">
-              <div>
-                <h2 className="text-3xl font-black text-[#0b1120] mb-1">{level} Curriculum</h2>
-                <p className="text-gray-500 font-bold">Data Science Program</p>
-              </div>
-              <div className="hidden sm:block">
-                <span className="bg-blue-600 text-white px-5 py-2 rounded-full font-black text-sm uppercase tracking-widest shadow-lg">
-                  {level === 'Reattempt' ? 'Revision Focused' : 'Comprehensive'}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              {(level === 'Foundation' ? FOUNDATION_SYLLABUS : (level === 'Reattempt' ? REATTEMPT_SYLLABUS : (level === 'Diploma' ? DIPLOMA_SYLLABUS : []))).map((item: any, idx) => (
-                <div 
-                  key={idx} 
-                  className={`bg-white rounded-3xl border-4 transition-all duration-300 overflow-hidden ${
-                    openSubject === item.subject 
-                      ? 'border-[#0b1120] shadow-[8px_8px_0px_#0b1120]' 
-                      : 'border-gray-100 hover:border-gray-300 transform hover:-translate-y-1'
-                  }`}
-                >
-                  <button
-                    onClick={() => toggleSubject(item.subject)}
-                    className="w-full px-8 py-6 md:py-8 flex flex-col md:flex-row md:items-center justify-between text-left focus:outline-none gap-4"
-                  >
-                    <div className="space-y-3">
-                      <span className="font-black text-xl md:text-2xl text-[#0b1120] block">{item.subject}</span>
-                      <div className="flex flex-wrap gap-2">
-                        {/* Quiz 1 Coverage (Primary) */}
-                        <QuizBadge 
-                          label="Quiz 1" 
-                          value={QUIZ_1_MAPPING[item.subject] || "Week 1–4"} 
-                          type="quiz1" 
-                        />
-                        
-                        {/* Quiz 2 Coverage */}
-                        {QUIZ_2_MAPPING[item.subject] && (
-                          <QuizBadge 
-                            label="Quiz 2" 
-                            value={QUIZ_2_MAPPING[item.subject]} 
-                            type="quiz2" 
-                          />
-                        )}
-                      </div>
-                    </div>
-                    <div className={`transition-transform duration-300 ${openSubject === item.subject ? 'rotate-180 text-blue-600' : 'text-gray-400'}`}>
-                      <ChevronDown className="w-7 h-7" />
-                    </div>
-                  </button>
-                  
-                  <div 
-                    className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                      openSubject === item.subject ? 'max-h-[1500px] opacity-100' : 'max-h-0 opacity-0'
-                    }`}
-                  >
-                    <div className="px-8 pb-8">
-                      <div className="h-1 bg-gray-100 w-full mb-8 rounded-full" />
-                      
-                      {level === 'Foundation' ? (
-                        <div className="space-y-8">
-                          {item.groups.map((group: any, gIdx: number) => (
-                            <div key={gIdx} className="relative pl-6 border-l-4 border-blue-100">
-                              <div className="absolute -left-[10px] top-0 w-4 h-4 rounded-full bg-blue-600 border-4 border-white shadow-sm" />
-                              <h4 className="text-sm font-black uppercase text-blue-600 tracking-widest mb-4">
-                                {group.name}
-                              </h4>
-                              <ul className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-10">
-                                {group.topics.map((topic: string, tIdx: number) => (
-                                  <li key={tIdx} className="flex items-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-[#0b1120]/20" />
-                                    <span className="text-gray-700 font-bold">{topic}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      ) : level === 'Diploma' ? (
-                        <div className="space-y-6">
-                          <div className="grid grid-cols-1 gap-4">
-                            {item.weeks.map((w: any, wIdx: number) => (
-                              <div key={wIdx} className="flex items-start gap-5 p-4 rounded-2xl bg-gray-50/50 border-2 border-transparent hover:border-blue-100 hover:bg-blue-50/30 transition-all duration-200">
-                                <div className="flex-shrink-0 w-20 flex flex-col items-center justify-center p-2 rounded-xl bg-white border-2 border-gray-100 shadow-sm">
-                                  <span className="text-[10px] font-black uppercase text-gray-400 tracking-tighter">Week</span>
-                                  <span className="text-lg font-black text-blue-600 leading-tight">{w.week}</span>
-                                </div>
-                                <div className="pt-1">
-                                  <p className="text-[#0b1120] font-bold leading-relaxed">{w.topic}</p>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <h4 className="text-sm font-black uppercase text-gray-400 tracking-widest mb-6">Revision Topics</h4>
-                          <ul className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-10">
-                            {item.topics.map((topic: string, tIdx: number) => (
-                              <li key={tIdx} className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" />
-                                <span className="text-gray-700 font-bold">{topic}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+      {open && (
+        <div className={y.body}>
+          {'groups' in item && (
+            <div className={y.groups}>
+              {item.groups.map((g, gi) => (
+                <div key={g.name} className={y.group}>
+                  <span className={`${y.groupName} ${y[`g${gi % 3}`]}`}>{g.name}</span>
+                  <div className={y.pills}>
+                    {g.topics.map((tp) => (
+                      <span key={tp} className={q && norm(tp).includes(q) ? y.hit : ''}>
+                        <Mark text={tp} q={q} />
+                      </span>
+                    ))}
                   </div>
                 </div>
               ))}
-              
-              {level !== 'Foundation' && level !== 'Reattempt' && (
-                <div className="flex flex-col items-center justify-center p-20 text-center bg-gray-50/50 rounded-[2.5rem] border-4 border-dashed border-gray-200">
-                  <Layout className="w-16 h-16 text-gray-300 mb-6" />
-                  <h3 className="text-2xl font-black text-[#0b1120] mb-3">Updating {level}</h3>
-                  <p className="text-gray-500 font-bold max-w-sm">
-                    We are currently populating the detailed syllabus for the {level} level. Stay tuned!
-                  </p>
+            </div>
+          )}
+
+          {'weeks' in item && (
+            <>
+              <div className={y.weeks}>
+                {item.weeks.map((w) => (
+                  <div
+                    key={String(w.week)}
+                    className={`${y.week} ${inRange(w.week, r1) ? y.wq1 : inRange(w.week, r2) ? y.wq2 : ''} ${q && norm(w.topic).includes(q) ? y.hit : ''}`}
+                  >
+                    <span>Week {w.week}</span>
+                    <b><Mark text={w.topic} q={q} /></b>
+                  </div>
+                ))}
+              </div>
+              {(r1 || r2) && (
+                <p className={y.legend}>
+                  {r1 && <><i className={y.lq1} /> Covered in Quiz 1</>}
+                  {r2 && <><i className={y.lq2} /> Covered in Quiz 2</>}
+                </p>
+              )}
+            </>
+          )}
+
+          {'topics' in item && (
+            <div className={y.pills}>
+              {item.topics.map((tp) => (
+                <span key={tp} className={q && norm(tp).includes(q) ? y.hit : ''}>
+                  <Mark text={tp} q={q} />
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+export default function Syllabus() {
+  const [program, setProgram] = useState<Program>('Data Science');
+  const [level, setLevel] = useState<Level>('Foundation');
+  const [query, setQuery] = useState('');
+  const [openSet, setOpenSet] = useState<Set<string>>(new Set([FOUNDATION_SYLLABUS[0].subject]));
+  const [closedHits, setClosedHits] = useState<Set<string>>(new Set());
+  useReveal();
+
+  const q = norm(query);
+  const subjects = BY_LEVEL[level];
+
+  // Search runs across every level, so a student can find "PCA" without knowing where it sits.
+  const hits = useMemo(() => {
+    if (!q) return [];
+    return (Object.keys(BY_LEVEL) as Level[]).flatMap((lv) =>
+      BY_LEVEL[lv]
+        .filter((it) => norm(it.subject).includes(q) || topicsOf(it).some((tp) => norm(tp).includes(q)))
+        .map((it) => ({ level: lv, item: it })),
+    );
+  }, [q]);
+
+  const key = (lv: Level, subject: string) => `${lv}|${subject}`;
+  const isOpen = (lv: Level, subject: string) => (q ? !closedHits.has(key(lv, subject)) : openSet.has(subject) && lv === level);
+  const toggleHit = (k: string) =>
+    setClosedHits((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
+  const toggle = (subject: string) =>
+    setOpenSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(subject)) next.delete(subject);
+      else next.add(subject);
+      return next;
+    });
+  const allOpen = subjects.length > 0 && subjects.every((it) => openSet.has(it.subject));
+  const pickLevel = (lv: Level) => {
+    setLevel(lv);
+    setQuery('');
+    setOpenSet(new Set(BY_LEVEL[lv][0] ? [BY_LEVEL[lv][0].subject] : []));
+  };
+  const jump = () => document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  return (
+    <div className={`${s.page} ${y.sy}`}>
+      <MascotSprite />
+
+      {/* ---------- Hero ---------- */}
+      <Frame tone="lime" next={{ label: 'Browse the syllabus', tone: 'ink', href: '#browse' }}>
+        <div className={s.hero}>
+          <span className={y.badge}>
+            <i /> IIT Madras BS · Syllabus
+          </span>
+          <h1 className={`${s.h1} ${y.h1}`}>
+            Every subject. Every week. <Mascot name="doodle" className={s.inline} /> <span className={y.hl}>One page.</span>
+          </h1>
+          <p className={s.lead}>
+            Browse the Data Science syllabus by level, see what each quiz covers, and search any topic, from SQL to PCA.
+          </p>
+
+          <label className={y.search}>
+            <Search size={20} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setClosedHits(new Set());
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && jump()}
+              placeholder="Search any subject or topic, like SQL"
+              aria-label="Search the syllabus"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
+                <X size={16} />
+              </button>
+            )}
+          </label>
+          {q && (
+            <button type="button" className={y.searchHint} onClick={jump}>
+              {hits.length} {hits.length === 1 ? 'subject matches' : 'subjects match'} “{query}” <ArrowRight size={15} />
+            </button>
+          )}
+
+          <dl className={s.proof}>
+            <div><dd>{FOUNDATION_SYLLABUS.length}</dd><dt>Foundation subjects</dt></div>
+            <div><dd>{DIPLOMA_SYLLABUS.length}</dd><dt>Diploma subjects</dt></div>
+            <div><dd>12</dd><dt>weeks a term</dt></div>
+            <div><dd>Quiz 1 & 2</dd><dt>coverage marked</dt></div>
+          </dl>
+        </div>
+      </Frame>
+
+      {/* ---------- Browser ---------- */}
+      <Frame id="browse" tone="ink" next={{ label: 'Study it with us', tone: 'coral', href: '#study' }}>
+        <div className={s.reveal}>
+          <div className={y.bar}>
+            <div className={y.seg} role="tablist" aria-label="Program">
+              {(['Data Science', 'Electronics'] as Program[]).map((pg) => (
+                <button key={pg} type="button" role="tab" aria-selected={program === pg} className={program === pg ? y.segOn : ''} onClick={() => setProgram(pg)}>
+                  {pg}
+                </button>
+              ))}
+            </div>
+            {program === 'Data Science' && !q && (
+              <div className={y.seg} role="tablist" aria-label="Level">
+                {LEVELS.map((lv) => (
+                  <button key={lv.key} type="button" role="tab" aria-selected={level === lv.key} className={level === lv.key ? y.segOn : ''} onClick={() => pickLevel(lv.key)}>
+                    {lv.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {program === 'Electronics' ? (
+            <div className={y.empty}>
+              <Mascot name="spark" size={72} />
+              <h3>Electronics is on its way.</h3>
+              <p>We are putting together the Electronics syllabus. It will appear here soon.</p>
+              <button type="button" className={`${s.pill} ${s.pillLime}`} onClick={() => setProgram('Data Science')}>
+                See Data Science instead
+              </button>
+            </div>
+          ) : q ? (
+            <>
+              <div className={y.listHead}>
+                <div>
+                  <h2 className={y.h2}>Results for “{query}”</h2>
+                  <p>{hits.length} {hits.length === 1 ? 'subject' : 'subjects'} across all levels</p>
+                </div>
+                <button type="button" className={`${s.pill}`} onClick={() => setQuery('')}>
+                  Clear search
+                </button>
+              </div>
+              {hits.length === 0 ? (
+                <div className={y.empty}>
+                  <Mascot name="doodle" size={64} />
+                  <h3>Nothing matches “{query}”.</h3>
+                  <p>Try a shorter word, like “regress” or “SQL”.</p>
+                </div>
+              ) : (
+                <div className={y.list}>
+                  {hits.map(({ level: lv, item }, i) => (
+                    <div key={key(lv, item.subject)} className={y.hitWrap}>
+                      <span className={y.levelTag}>{lv}</span>
+                      <SubjectCard item={item} index={i} open={isOpen(lv, item.subject)} onToggle={() => toggleHit(key(lv, item.subject))} q={q} />
+                    </div>
+                  ))}
                 </div>
               )}
+            </>
+          ) : level === 'Degree' ? (
+            <div className={y.empty}>
+              <Mascot name="topper" size={72} />
+              <h3>Degree level is coming soon.</h3>
+              <p>We are adding the detailed Degree syllabus. Foundation and Diploma are ready now.</p>
+              <button type="button" className={`${s.pill} ${s.pillLime}`} onClick={() => pickLevel('Diploma')}>
+                Browse Diploma
+              </button>
             </div>
+          ) : (
+            <>
+              <div className={y.listHead}>
+                <div>
+                  <h2 className={y.h2}>{level} curriculum</h2>
+                  <p>
+                    {subjects.length} subjects · {LEVELS.find((lv) => lv.key === level)?.note}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={`${s.pill}`}
+                  onClick={() => setOpenSet(allOpen ? new Set() : new Set(subjects.map((it) => it.subject)))}
+                >
+                  {allOpen ? 'Collapse all' : 'Expand all'}
+                </button>
+              </div>
+              <div className={y.list}>
+                {subjects.map((item, i) => (
+                  <SubjectCard key={key(level, item.subject)} item={item} index={i} open={isOpen(level, item.subject)} onToggle={() => toggle(item.subject)} q="" />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </Frame>
+
+      {/* ---------- Study CTA ---------- */}
+      <Frame id="study" tone="coral" last>
+        <div className={`${y.study} ${s.reveal}`}>
+          <h2 className={s.h2}>
+            Studying one of these? <Mascot name="gz" className={s.inline} /> Don&apos;t do it alone.
+          </h2>
+          <p className={s.sub}>Live classes that follow this exact syllabus, notes for every week, and past papers for every quiz.</p>
+          <div className={y.studyCards}>
+            <Link to="/explore/courses" className={`${y.studyCard} ${y.sc0}`}>
+              <b>Live courses</b>
+              <span>Classes week by week, with doubt sessions</span>
+              <ArrowRight size={18} />
+            </Link>
+            <Link to="/resources" className={`${y.studyCard} ${y.sc1}`}>
+              <b>Notes & PYQs</b>
+              <span>Free notes and past papers for each subject</span>
+              <ArrowRight size={18} />
+            </Link>
+            <Link to="/one-to-one" className={`${y.studyCard} ${y.sc2}`}>
+              <b>1:1 teaching</b>
+              <span>A teacher who follows your pace</span>
+              <ArrowRight size={18} />
+            </Link>
           </div>
-        )}
-      </div>
+        </div>
+      </Frame>
     </div>
   );
 }

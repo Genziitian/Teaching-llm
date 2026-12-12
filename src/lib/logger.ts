@@ -1,6 +1,11 @@
 import pino from 'pino'
+import pretty from 'pino-pretty'
 
 const isDev = process.env.NODE_ENV === 'development'
+// Keep development formatting in-process so Next's server bundle needs no worker file.
+const devStream = isDev
+  ? pretty({ colorize: true, ignore: 'pid,hostname', translateTime: 'SYS:HH:MM:ss' })
+  : undefined
 
 /**
  * Universal structured logger for Teaching LLM.
@@ -13,17 +18,7 @@ export const logger = pino({
     env: process.env.NODE_ENV || 'production',
   },
   timestamp: pino.stdTimeFunctions.isoTime,
-  transport: isDev
-    ? {
-        target: 'pino-pretty',
-        options: {
-          colorize: true,
-          ignore: 'pid,hostname',
-          translateTime: 'SYS:HH:MM:ss',
-        },
-      }
-    : undefined,
-})
+}, devStream)
 
 /**
  * Creates a scoped sub-logger with module context.

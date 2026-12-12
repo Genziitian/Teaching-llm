@@ -2,18 +2,26 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await getSession()
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const retentionCutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    const cursor = request.nextUrl.searchParams.get('after')
+    const previous = cursor ? await prisma.notification.findFirst({
+      where: { id: cursor, userId: session.userId, createdAt: { gte: retentionCutoff } },
+      select: { id: true },
+    }) : null
+    if (cursor && !previous) return NextResponse.json([])
+
     const notifications = await prisma.notification.findMany({
       where: {
         userId: session.userId,
         createdAt: { gte: retentionCutoff },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      ...(previous ? { cursor: previous, skip: 1 } : {}),
       take: 30,
     })
 

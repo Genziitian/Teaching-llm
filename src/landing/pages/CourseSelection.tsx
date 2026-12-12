@@ -1,13 +1,13 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from '@/landing/shims/router';
+import { useSearchParams } from 'next/navigation';
+import { useParams, useNavigate, Link } from '@/landing/shims/router';
 import { motion, AnimatePresence } from 'motion/react';
 import { rememberCheckout } from '@/landing/lib/abandonedCart';
-import { supabase } from '@/landing/lib/supabase';
 import { apiService } from '@/landing/lib/api';
 import { validateReferralCode, getReferralProfile } from '@/landing/lib/referral';
 import { useAuth } from '@/landing/context/AuthContext';
-import { Check, Loader2, ShieldCheck, AlertCircle, User, UserCheck, CreditCard, ArrowRight, BookOpen, Copy, CheckCheck } from 'lucide-react';
+import { Check, Loader2, ShieldCheck, AlertCircle, UserCheck, CreditCard, ArrowRight, Copy, CheckCheck, Star } from 'lucide-react';
 import { resolveBundleDiscountConfig } from '@/landing/utils/bundleDiscount';
 
 const RAZORPAY_SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
@@ -19,7 +19,6 @@ interface SubCourse {
   price: number;
 }
 
-import { CheckCircle2, Star, Quote } from 'lucide-react';
 import StickyEnrollBanner from '@/landing/components/StickyEnrollBanner';
 
 // Batch descriptions shown on the Qualifier checkout (prices come from the
@@ -76,7 +75,7 @@ function getQualifierPlan(opt: any) {
 
 export default function CourseSelection() {
   const { id } = useParams<{ id: string }>();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const { user, profile, loading: authLoading, openLoginModal } = useAuth();
   const navigate = useNavigate();
 
@@ -85,9 +84,11 @@ export default function CourseSelection() {
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Processing Enrollment...");
-  const [step, setStep] = useState<'profile' | 'selection'>('selection');
-  const [planConfirmed, setPlanConfirmed] = useState(false);
-  const [showProfilePrompt, setShowProfilePrompt] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const profileRef = useRef<HTMLDivElement>(null);
+  const savedProfileData = useRef({ name: '', gender: '', phone: '' });
 
   // Discount Logic
   const [discountCodeInput, setDiscountCodeInput] = useState('');
@@ -106,7 +107,6 @@ export default function CourseSelection() {
   const [overriddenPrice, setOverriddenPrice] = useState<number | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const enrollCtaRef = useRef<HTMLButtonElement>(null);
-  const coursesPickerRef = useRef<HTMLDivElement>(null);
 
   // 🔄 Auto-recovery for mobile users:
   // If the page reloads after a mobile redirect payment, check if any order was successfully PAID
@@ -149,7 +149,6 @@ export default function CourseSelection() {
   }, [user, navigate, course, selectedCourses, isProcessing]);
 
 
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const courseLookupId = searchParams.get('courseId') || id;
 
@@ -180,69 +179,85 @@ export default function CourseSelection() {
   });
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      openLoginModal();
-    }
-  }, [user, authLoading]);
-
-  useEffect(() => {
-    if (profile) {
-      setProfileData({
-          name: profile.name || '',
-          gender: profile.gender || '',
-          phone: profile.phone || ''
-      });
-      
-      // If user has existing data, show prompt to confirm
-      if (profile.name && profile.gender && profile.phone) {
-        setShowProfilePrompt(true);
-        setStep('selection');
-      } else {
-        setStep('profile');
-      }
-    }
+    if (!profile) return;
+    savedProfileData.current = { name: profile.name || '', gender: profile.gender || '', phone: profile.phone || '' };
+    setProfileData(savedProfileData.current);
+    setProfileSaved(Boolean(profile.name && profile.gender && profile.phone));
   }, [profile]);
 
-  const fetchCourse = async () => {
+  function signInForCheckout(code = discountCodeInput) {
     try {
-      const { data, error } = await supabase.from('courses').select('*').eq('id', courseLookupId).single();
-      if (error) throw error;
-      if (data.active === false) {
-        navigate('/explore/courses');
+      sessionStorage.setItem(`checkout-selection:${courseLookupId}`, JSON.stringify({
+        selectedCourses,
+        selectedPricingTier,
+        code,
+      }));
+    } catch {
+      // Sign-in still works if the browser blocks storage.
+    }
+    openLoginModal();
+  }
+
+  async function fetchCourse(signal: AbortSignal) {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/site/courses', { signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('Could not load the course');
+      const { courses } = await response.json();
+      if (signal.aborted) return;
+      const data = courses.find((item: { id: string }) => item.id === courseLookupId);
+      if (!data) {
+        navigate('/explore/courses', { replace: true });
         return;
       }
       setCourse(data);
 
-      // Auto-select behavior:
-      if (!data.isBundle) {
-          setSelectedCourses([data.id]);
-      } else if (data.isFixedBundle) {
-          // Mandatory selection for fixed bundles
-          setSelectedCourses(data.bundleCourses?.map((bc: any) => bc.courseId) || []);
-          // Do not auto-select a pricing tier — user must choose a plan
-          setSelectedPricingTier(null);
-      } else {
-          // Selectable bundles start empty per user request
-          setSelectedCourses([]);
+      const packageIds: string[] = (data.bundleCourses ?? []).map((item: SubCourse) => item.courseId);
+      const pricing = data.pricing_options ?? [];
+      let restored: { selectedCourses?: string[]; selectedPricingTier?: number; code?: string } = {};
+      try {
+        const key = `checkout-selection:${courseLookupId}`;
+        const saved = sessionStorage.getItem(key);
+        if (saved && user) {
+          restored = JSON.parse(saved);
+          sessionStorage.removeItem(key);
+        }
+      } catch {
+        // The course can be selected again if its saved selection is unavailable.
       }
+
+      const restoredCourses = Array.isArray(restored.selectedCourses) ? restored.selectedCourses : [];
+      setSelectedCourses(!data.isBundle ? [data.id] : data.isFixedBundle
+        ? packageIds
+        : packageIds.filter(courseId => restoredCourses.includes(courseId)));
+      const tier = restored.selectedPricingTier;
+      setSelectedPricingTier(typeof tier === 'number' && pricing[tier] ? tier : null);
+      if (typeof restored.code === 'string') setDiscountCodeInput(restored.code);
     } catch (err) {
-      console.error(err);
-      navigate('/explore/courses');
+      if (!signal.aborted) {
+        console.error(err);
+        navigate('/explore/courses', { replace: true });
+      }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  };
+  }
 
   const handleProfileSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!profileData.name || !profileData.gender || !profileData.phone) return;
+    if (!user || isProcessing) return;
+    setProfileError('');
+    if (!profileData.name.trim() || !profileData.gender || !profileData.phone) {
+      setProfileError('Enter your name, phone number, and gender.');
+      return;
+    }
 
     if (profileData.phone.length !== 10) {
-      alert("Phone number must be exactly 10 digits.");
+      setProfileError("Enter a 10-digit phone number.");
       return;
     }
     if (profileData.name.length > 20) {
-      alert("Name must be 20 characters or less.");
+      setProfileError("Enter a name with 20 characters or less.");
       return;
     }
 
@@ -250,22 +265,28 @@ export default function CourseSelection() {
     setLoadingMessage("Saving Profile...");
     try {
       await apiService.saveProfile({
-        name: profileData.name,
+        name: profileData.name.trim(),
         gender: profileData.gender,
         phone: profileData.phone
       });
-      setStep('selection');
-      setShowProfilePrompt(false);
+      savedProfileData.current = { ...profileData, name: profileData.name.trim() };
+      setProfileData(savedProfileData.current);
+      setProfileSaved(true);
+      setEditingProfile(false);
+      summaryRef.current?.scrollIntoView({ block: 'nearest' });
     } catch (err: any) {
-      alert(err.message);
+      setProfileError(err.message);
     } finally {
       setIsProcessing(false);
     }
   };
 
   useEffect(() => {
-    fetchCourse();
-  }, [courseLookupId]);
+    if (authLoading) return;
+    const request = new AbortController();
+    void fetchCourse(request.signal);
+    return () => request.abort();
+  }, [courseLookupId, authLoading]);
 
   useEffect(() => {
     loadScript(RAZORPAY_SCRIPT_URL);
@@ -326,87 +347,15 @@ export default function CourseSelection() {
     !!course.bundleDiscountCode
   );
 
-  // ---- Exit offer: nudge users who are about to leave the main checkout without a discount ----
-  const [showExitOffer, setShowExitOffer] = useState(false);
-  const [autoApplyOffer, setAutoApplyOffer] = useState(false);
-  const exitArmedRef = useRef(false);
-  const exitShownRef = useRef(false);
-  const pendingNavRef = useRef<string | null>(null);
-  const exitHasPlans = !!(course?.isFixedBundle && course?.pricing_options && course.pricing_options.length > 0);
-  exitArmedRef.current =
-    !!course && step === 'selection' && !showProfilePrompt && !isProcessing &&
-    (!exitHasPlans || planConfirmed) &&
-    !appliedDiscountCode && !appliedReferralCode && !discountAmount && !referralDiscount;
-
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (!exitArmedRef.current || exitShownRef.current) return;
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-      let url: URL;
-      try { url = new URL(a.href, window.location.href); } catch { return; }
-      if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      pendingNavRef.current = url.pathname + url.search + url.hash;
-      exitShownRef.current = true;
-      setShowExitOffer(true);
-    };
-    const onMouseOut = (e: MouseEvent) => {
-      if (!exitArmedRef.current || exitShownRef.current) return;
-      if (e.relatedTarget === null && e.clientY <= 0) {
-        pendingNavRef.current = null;
-        exitShownRef.current = true;
-        setShowExitOffer(true);
-      }
-    };
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!exitArmedRef.current) return;
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    document.addEventListener('click', onClick, true);
-    document.addEventListener('mouseout', onMouseOut);
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => {
-      document.removeEventListener('click', onClick, true);
-      document.removeEventListener('mouseout', onMouseOut);
-      window.removeEventListener('beforeunload', onBeforeUnload);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (autoApplyOffer && discountCodeInput === 'GENZ5') {
-      setAutoApplyOffer(false);
-      applyDiscount();
-    }
-  }, [autoApplyOffer, discountCodeInput]);
-
   // Arriving from the cart reminder (?offer=GENZ5): apply the code once the order total qualifies
   const offerFromLink = (searchParams.get('offer') || '').toUpperCase() === 'GENZ5';
   const offerAppliedRef = useRef(false);
   useEffect(() => {
-    if (!offerFromLink || offerAppliedRef.current || !user || !course || showProfilePrompt || step !== 'selection') return;
+    if (!offerFromLink || offerAppliedRef.current || !user || !course) return;
     if (appliedDiscountCode || calculateTotal() <= MIN_PROMO_ORDER_AMOUNT) return;
     offerAppliedRef.current = true;
-    setDiscountCodeInput('GENZ5');
-    setAutoApplyOffer(true);
-  }, [offerFromLink, user, course, showProfilePrompt, step, selectedCourses, selectedPricingTier, appliedDiscountCode]);
-
-  const acceptExitOffer = () => {
-    pendingNavRef.current = null;
-    setShowExitOffer(false);
-    setDiscountCodeInput('GENZ5');
-    setAutoApplyOffer(true);
-  };
-  const cancelExitOffer = () => {
-    const target = pendingNavRef.current;
-    pendingNavRef.current = null;
-    setShowExitOffer(false);
-    if (target) navigate(target);
-  };
+    void applyDiscount('GENZ5');
+  }, [offerFromLink, user, course, selectedCourses, selectedPricingTier, appliedDiscountCode]);
 
   const isTierSelectionRequired = () => (
     course?.isFixedBundle && Array.isArray(course.pricing_options) && course.pricing_options.length > 0
@@ -451,10 +400,10 @@ export default function CourseSelection() {
     `Add ₹${getOfferShortfall(amount)} more to use discount, referral code, or coins (order must be above ₹${MIN_PROMO_ORDER_AMOUNT}).`
   );
 
-  const applyDiscount = async () => {
-    if (!discountCodeInput.trim()) return;
+  const applyDiscount = async (input = discountCodeInput) => {
+    if (!input.trim()) return;
     if (!user) {
-      openLoginModal();
+      signInForCheckout(input);
       return;
     }
     setIsApplyingDiscount(true);
@@ -465,7 +414,7 @@ export default function CourseSelection() {
         throw new Error(getOfferEligibilityMessage(total));
       }
 
-      const codeToApply = discountCodeInput.trim().toUpperCase();
+      const codeToApply = input.trim().toUpperCase();
 
       // 0. Handle Special Course Bundle Code first (stored on the course record)
       if (course?.isBundle && course.bundleDiscountCode && codeToApply === course.bundleDiscountCode.toUpperCase()) {
@@ -493,8 +442,7 @@ export default function CourseSelection() {
           setAppliedReferralCode(null);
 
           setDiscountCodeInput('');
-          setShowSuccessModal(true);
-          setTimeout(() => setShowSuccessModal(false), 2200);
+
           return;
       }
 
@@ -515,8 +463,7 @@ export default function CourseSelection() {
           setAppliedReferralCode(null);
 
           setDiscountCodeInput('');
-          setShowSuccessModal(true);
-          setTimeout(() => setShowSuccessModal(false), 2200);
+
           return;
       }
 
@@ -536,8 +483,7 @@ export default function CourseSelection() {
           setAppliedDiscountCode(null);
 
           setDiscountCodeInput('');
-          setShowSuccessModal(true);
-          setTimeout(() => setShowSuccessModal(false), 2200);
+
           return;
       }
 
@@ -676,6 +622,15 @@ export default function CourseSelection() {
   };
 
   const handlePayment = async () => {
+    if (!user) {
+      signInForCheckout();
+      return;
+    }
+    if (!profileSaved || editingProfile) {
+      profileRef.current?.scrollIntoView({ block: 'start' });
+      profileRef.current?.querySelector('input')?.focus({ preventScroll: true });
+      return;
+    }
     if (selectedCourses.length === 0) {
       alert("Please select at least one course!");
       return;
@@ -788,7 +743,7 @@ export default function CourseSelection() {
           }
         },
         prefill: {
-          name: profileData.name,
+          name: savedProfileData.current.name,
           email: user?.email,
         },
         theme: { color: "#0b1120" },
@@ -815,7 +770,7 @@ export default function CourseSelection() {
     }
   };
 
-  if (loading || authLoading) {
+  if (loading || authLoading || !course) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white p-6">
         <div className="flex flex-col items-center gap-4 text-center">
@@ -834,7 +789,6 @@ export default function CourseSelection() {
 
   const isQualifier = course?.courseCategory === 'QUALIFIER';
   const hasPricingPlans = !!(course?.isFixedBundle && course?.pricing_options && course.pricing_options.length > 0);
-  const goToSummary = () => summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const listTotal = calculateTotal();
   const grandTotal = Math.max(
     listTotal - (discountAmount || 0) - (referralDiscount || 0) - (coinsApplied || 0),
@@ -842,32 +796,15 @@ export default function CourseSelection() {
   );
   const needsCoursePick = selectedCourses.length === 0;
   const needsPlanPick = isTierSelectionRequired() && !getSelectedPricingOption();
-  const enrollLabel = needsCoursePick ? 'Select a Course' : needsPlanPick ? 'Select a Plan' : 'Enroll Now';
-  const onBannerEnroll = () => {
-    if (needsCoursePick) {
-      coursesPickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (hasPricingPlans && !planConfirmed && !needsPlanPick) {
-      confirmPlan();
-      return;
-    }
-    if (needsPlanPick) {
-      document.getElementById('checkout-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    handlePayment();
-  };
-  const selectPricingPlan = (idx: number) => {
-    setSelectedPricingTier(idx);
-  };
-  const confirmPlan = () => {
-    setPlanConfirmed(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const paymentLabel = !user ? 'Sign in to continue'
+    : !profileSaved || editingProfile ? 'Complete your details'
+    : needsCoursePick ? 'Select courses'
+    : needsPlanPick ? 'Select a plan'
+    : `Pay ₹${grandTotal.toLocaleString('en-IN')}`;
+
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-8 sm:pt-16 pb-28 px-4 sm:px-6 text-[#0b1120]">
+    <div className="site-checkout px-4 sm:px-6">
       <AnimatePresence>
         {isProcessing && (
           <motion.div
@@ -893,260 +830,16 @@ export default function CourseSelection() {
           </motion.div>
         )}
 
-        {showSuccessModal && !showProfilePrompt && (
-          <motion.div
-            key="discount-applied"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setShowSuccessModal(false)}
-            className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/35 backdrop-blur-[4px] overflow-hidden"
-            role="status"
-          >
-            {/* party popper confetti */}
-            {[...Array(36)].map((_, i) => {
-              const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
-              const dir = i % 2 === 0 ? -1 : 1;
-              const spread = 40 + ((i * 53) % 260);
-              const rise = 120 + ((i * 37) % 200);
-              const fall = 260 + ((i * 71) % 260);
-              const size = 6 + ((i * 7) % 7);
-              return (
-                <motion.span
-                  key={i}
-                  aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-[44%]"
-                  style={{ width: size, height: size * (i % 3 === 0 ? 2.2 : 1), background: colors[i % colors.length], borderRadius: i % 4 === 0 ? 999 : 2 }}
-                  initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 0.6 }}
-                  animate={{ x: dir * spread, y: [0, -rise, fall], opacity: [1, 1, 0], rotate: dir * (180 + i * 40), scale: 1 }}
-                  transition={{ duration: 1.7, delay: 0.1 + (i % 6) * 0.03, ease: 'easeOut', times: [0, 0.35, 1] }}
-                />
-              );
-            })}
-
-            <motion.div
-              onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, scale: 0.7, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 10 }}
-              transition={{ type: 'spring', bounce: 0.35, duration: 0.6 }}
-              className="relative w-full max-w-xs rounded-3xl bg-white px-8 pt-9 pb-6 text-center shadow-[0_30px_80px_rgba(0,0,0,0.35)]"
-            >
-              <div className="relative mx-auto mb-5 w-16 h-16">
-                <motion.span
-                  aria-hidden
-                  className="absolute inset-0 rounded-full bg-emerald-400/40"
-                  initial={{ scale: 1, opacity: 0.7 }}
-                  animate={{ scale: 1.9, opacity: 0 }}
-                  transition={{ duration: 1.1, repeat: Infinity, ease: 'easeOut' }}
-                />
-                <motion.div
-                  initial={{ scale: 0, rotate: -30 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ type: 'spring', bounce: 0.5, duration: 0.7, delay: 0.1 }}
-                  className="relative w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center shadow-[0_12px_30px_-6px_rgba(16,185,129,0.6)]"
-                >
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <motion.path
-                      d="M5 12.5l4.5 4.5L19 7.5"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.45, delay: 0.3, ease: 'easeOut' }}
-                    />
-                  </svg>
-                </motion.div>
-              </div>
-              <h4 className="text-xl font-bold tracking-tight text-[#0b1120]">Discount applied</h4>
-              <p className="mt-1 text-sm text-gray-500">Your savings are locked in.</p>
-              <button
-                type="button"
-                onClick={() => setShowSuccessModal(false)}
-                className="mt-6 w-full rounded-full bg-[#0b1120] py-3 text-sm font-semibold text-white hover:bg-gray-800 active:scale-[0.97] transition-all cursor-pointer"
-              >
-                Okay
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-
       </AnimatePresence>
 
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6 md:mb-8 text-center">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 tracking-[-0.025em] text-[#1d1d1f]">Complete <span className="text-blue-600">Enrollment</span></h1>
-            <p className="text-sm text-gray-500 mx-auto max-w-md sm:max-w-none px-2 sm:px-0 leading-snug">You&apos;re just one step away from joining {course.name}. Follow the steps below.</p>
+        <div className="site-checkout-heading">
+          <Link to="/explore/courses">← All courses</Link>
+          <h1>Checkout</h1>
+          <p>{course.name}</p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mb-4 md:mb-7">
-            <button
-              onClick={() => { setStep('profile'); setShowProfilePrompt(false); }}
-              className={`flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-3 py-2.5 md:py-3 rounded-xl md:rounded-2xl border text-xs md:text-sm font-semibold whitespace-nowrap transition-all w-full active:scale-[0.98] cursor-pointer ${step === 'profile' ? 'bg-[#0b1120] border-[#0b1120] text-white shadow-lg shadow-black/10' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'}`}
-            >
-                <User className="w-4 h-4" />
-                <span>Step 1: Profile</span>
-            </button>
-            <button
-              disabled={!profileData.name || !profileData.gender || !profileData.phone}
-              onClick={() => setStep('selection')}
-              className={`flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-3 py-2.5 md:py-3 rounded-xl md:rounded-2xl border text-xs md:text-sm font-semibold whitespace-nowrap transition-all w-full active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${step === 'selection' ? 'bg-[#0b1120] border-[#0b1120] text-white shadow-lg shadow-black/10' : 'bg-white border-black/10 text-gray-500 hover:bg-gray-50'}`}
-            >
-                <BookOpen className="w-4 h-4" />
-                <span>Step 2: Checkout</span>
-            </button>
-            <div className="col-span-2 md:col-span-2 md:bg-white md:border md:border-black/10 md:rounded-2xl px-3 py-0.5 md:py-3 flex items-center justify-center">
-                <div className="flex items-center gap-1.5 md:gap-2 text-gray-400 md:text-gray-500 font-medium text-xs md:text-sm">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                    Secure checkout by Razorpay
-                </div>
-            </div>
-        </div>
-
-      <AnimatePresence>
-        {showProfilePrompt && (
-          <motion.div
-            key="profile-prompt-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md"
-            role="dialog"
-            aria-modal="true"
-          >
-            <motion.div
-                            initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.97 }}
-              transition={{ type: 'spring', bounce: 0.15, duration: 0.5 }}
-              className="w-full max-w-lg bg-white rounded-3xl p-8 sm:p-10 shadow-[0_30px_80px_rgba(0,0,0,0.35)] text-center relative"
-            >
-              <motion.div
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', bounce: 0.35, duration: 0.6, delay: 0.1 }}
-                className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-5"
-              >
-                <UserCheck className="w-7 h-7 text-emerald-600" />
-              </motion.div>
-              <h2 className="text-3xl md:text-4xl font-bold tracking-[-0.02em] text-[#1d1d1f] mb-2">Welcome back</h2>
-              <p className="text-base md:text-lg text-gray-500 mb-8 leading-relaxed">
-                Continue as <span className="font-semibold text-[#0b1120]">{profileData.name}</span>
-                <span className="block text-sm text-gray-400 mt-0.5">{profileData.phone}</span>
-              </p>
-
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  onClick={() => setShowProfilePrompt(false)}
-                  className="flex-1 max-w-[260px] py-3.5 bg-[#0b1120] text-white rounded-full font-semibold text-sm md:text-base hover:bg-gray-800 active:scale-[0.97] transition-all cursor-pointer"
-                >
-                  Yes, Continue
-                </button>
-                <button
-                  onClick={() => { setShowProfilePrompt(false); setStep('profile'); }}
-                  className="px-8 py-3.5 bg-white text-[#0b1120] rounded-full font-semibold text-sm md:text-base border border-black/15 hover:bg-gray-50 active:scale-[0.97] transition-all cursor-pointer"
-                >
-                  No
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-        <AnimatePresence mode="wait">
-          {step === 'profile' ? (
-            <motion.div
-              key="profile"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="max-w-4xl mx-auto bg-white border-[3px] md:border-[4px] border-[#0b1120] rounded-2xl p-4 sm:p-6 lg:p-10 shadow-[8px_8px_0px_#10b981]"
-            >
-              <div className="flex items-center gap-2.5 md:gap-3 mb-4 md:mb-6">
-                <div className="w-9 h-9 md:w-10 md:h-10 bg-blue-100 rounded-lg flex items-center justify-center border-2 border-[#0b1120]">
-                    <UserCheck className="w-4 h-4 md:w-5 md:h-5 text-blue-600" />
-                </div>
-                <div>
-                    <h2 className="text-base md:text-xl font-black text-[#0b1120]">Complete Your Profile</h2>
-                    <p className="font-bold text-gray-500 text-[11px] md:text-xs">We need these details for your Registration</p>
-                </div>
-              </div>
-
-              <form onSubmit={handleProfileSubmit} className="space-y-4 md:space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-                  <div>
-                    <label className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5">Your Full Name</label>
-                    <input 
-                      required
-                      maxLength={20}
-                      value={profileData.name}
-                      onChange={e => {
-                        const val = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-                        setProfileData({...profileData, name: val});
-                      }}
-                      placeholder="Enter your name"
-                      className="w-full px-3 md:px-4 py-2 md:py-2.5 bg-gray-50 border-[2.5px] md:border-[3px] border-[#0b1120] rounded-xl font-black text-sm md:text-base focus:bg-white focus:shadow-[4px_4px_0px_#3b82f6] transition-all outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5">Phone Number (WhatsApp)</label>
-                    <input 
-                      required
-                      type="tel"
-                      maxLength={10}
-                      value={profileData.phone}
-                      onChange={e => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                        setProfileData({...profileData, phone: val});
-                      }}
-                      placeholder="e.g. 9876543210"
-                      className="w-full px-3 md:px-4 py-2 md:py-2.5 bg-gray-50 border-[2.5px] md:border-[3px] border-[#0b1120] rounded-xl font-black text-sm md:text-base focus:bg-white focus:shadow-[4px_4px_0px_#3b82f6] transition-all outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5">Gender</label>
-                  <div className="grid grid-cols-2 gap-2 md:gap-3">
-                    {['MALE', 'FEMALE'].map(g => (
-                      <button
-                        key={g}
-                        type="button"
-                        onClick={() => setProfileData({...profileData, gender: g})}
-                        className={`py-2 md:py-2.5 rounded-xl border-[2.5px] md:border-[3px] font-black text-sm md:text-base transition-all ${profileData.gender === g ? 'bg-[#0b1120] text-white border-[#0b1120] shadow-[2px_2px_0px_#3b82f6] md:shadow-[3px_3px_0px_#3b82f6]' : 'bg-white text-[#0b1120] border-gray-100 hover:border-[#0b1120]'}`}
-                      >
-                        {g}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <p className="flex items-start gap-1.5 text-[11px] md:text-xs text-gray-500 leading-snug">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-px" />
-                    <span>Course access will be granted to <span className="font-semibold text-[#0b1120] break-all">{user?.email}</span>. Please ensure this is correct.</span>
-                </p>
-
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="w-full py-2.5 md:py-3.5 bg-[#0b1120] text-white rounded-xl font-black text-sm md:text-lg border-2 border-[#0b1120] shadow-[4px_4px_0px_#3b82f6] md:shadow-[5px_5px_0px_#3b82f6] hover:translate-y-1 hover:shadow-none transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
-                >
-                  {isProcessing ? <Loader2 className="animate-spin w-4 h-4 md:w-5 md:h-5" /> : <>Continue to Payment <ArrowRight className="w-4 h-4 md:w-5 md:h-5" /></>}
-                </button>
-                <p className="mt-2 md:mt-4 text-center text-[9px] md:text-[10px] font-bold text-gray-400 uppercase tracking-tight">
-                  By continuing, you agree to the <Link to="/terms" className="underline hover:text-blue-600 transition-colors">Terms & Conditions</Link> and <Link to="/refund" className="underline hover:text-blue-600 transition-colors">Refund Policy</Link>.
-                </p>
-              </form>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="selection"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="space-y-6"
-            >
+        <div className="space-y-6">
               {course.isBundle && hasBundleDiscount && (
                   <div className={`p-3 md:p-5 rounded-3xl border-[4px] transition-all duration-500 shadow-[8px_8px_0px_#0b1120] ${isBundleDiscountEligible ? 'bg-green-50 border-[#10b981]' : 'bg-blue-50 border-[#0b1120]'}`}>
                       <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -1205,7 +898,7 @@ export default function CourseSelection() {
                                       <button 
                                           onClick={() => {
                                               setDiscountCodeInput(course.bundleDiscountCode);
-                                              setTimeout(() => applyDiscount(), 100);
+                                              void applyDiscount(course.bundleDiscountCode);
                                           }}
                                           className="w-full md:w-auto px-8 py-4 bg-[#0b1120] text-white rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-600 transition-all shadow-[6px_6px_0px_#3b82f6] hover:translate-y-1 hover:shadow-none active:translate-y-1 active:shadow-none"
                                       >
@@ -1226,19 +919,21 @@ export default function CourseSelection() {
                   </div>
               )}
 
-              {hasPricingPlans && !planConfirmed && (
-                <div id="checkout-plans" className="space-y-4 mb-8 scroll-mt-24">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-7 space-y-6 scroll-mt-24">
+              {hasPricingPlans && (
+                <div id="checkout-plans" className="site-checkout-panel space-y-4 scroll-mt-24">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 bg-[#0b1120] rounded-xl flex items-center justify-center">
                       <CreditCard className="w-4 h-4 text-white" />
                     </div>
                     <div>
                       <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#0b1120]">Select your plan</h3>
-                      <p className="text-sm text-gray-500 mt-0.5">Pick a plan to continue to checkout</p>
+                      <p className="text-sm text-gray-500 mt-0.5">Compare what’s included and choose the plan that fits.</p>
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-stretch">
                     {course.pricing_options.map((opt: any, idx: number) => {
                       const selected = selectedPricingTier === idx;
                       const plan = isQualifier ? getQualifierPlan(opt) : null;
@@ -1246,10 +941,11 @@ export default function CourseSelection() {
                         <button
                           key={idx}
                           type="button"
-                          onClick={() => selectPricingPlan(idx)}
-                          className={`relative p-5 md:p-6 rounded-3xl border transition-all duration-300 text-left flex flex-col gap-3 hover:-translate-y-1 active:scale-[0.99] cursor-pointer ${
+                          aria-pressed={selected}
+                          onClick={() => setSelectedPricingTier(idx)}
+                          className={`relative p-4 rounded-2xl border transition-all duration-300 text-left flex flex-col gap-3 hover:-translate-y-1 active:scale-[0.99] cursor-pointer ${
                             selected
-                              ? 'bg-[#0b1120] border-[#0b1120] text-white shadow-[0_20px_40px_-12px_rgba(11,17,32,0.5)]'
+                              ? 'site-selected-plan bg-[#0b1120] border-[#0b1120] text-white'
                               : 'bg-white border-black/10 hover:border-black/20 hover:shadow-[0_12px_30px_rgba(0,0,0,0.08)] text-[#0b1120]'
                           }`}
                         >
@@ -1326,17 +1022,14 @@ export default function CourseSelection() {
 
                   {selectedPricingTier === null && (
                     <div className="text-center py-2 text-sm text-gray-400">
-                      Select a plan above to continue
+                      Choose a plan to see your total.
                     </div>
                   )}
                 </div>
               )}
 
-              {(!hasPricingPlans || planConfirmed) && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div ref={coursesPickerRef} className="lg:col-span-7 space-y-6 scroll-mt-24">
-                  <div className="bg-white border border-black/5 rounded-3xl p-6 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-                      <h2 className="text-lg font-semibold tracking-tight text-[#0b1120] mb-4">{!course.isBundle || course.isFixedBundle ? 'Course Package' : 'Select Your Courses'}</h2>
+                  <div className="site-checkout-panel">
+                      <h2 className="text-lg font-semibold tracking-tight text-[#0b1120] mb-4">{!course.isBundle || course.isFixedBundle ? 'Included in your enrollment' : 'Choose your courses'}</h2>
                     
                     {!course.isBundle || course.isFixedBundle ? (
                         <div className="p-3.5 bg-slate-50 border border-black/5 rounded-2xl flex items-center justify-between">
@@ -1357,6 +1050,7 @@ export default function CourseSelection() {
                             {course.bundleCourses.map((bc: SubCourse) => (
                                 <button
                                     key={bc.courseId}
+                                    aria-pressed={selectedCourses.includes(bc.courseId)}
                                     onClick={() => toggleCourse(bc.courseId)}
                                     className={`w-full p-3 text-left border rounded-2xl flex items-center justify-between transition-all ${selectedCourses.includes(bc.courseId) ? 'bg-slate-50 border-[#0b1120]' : 'bg-white border-black/10 hover:border-black/20'}`}
                                 >
@@ -1376,26 +1070,112 @@ export default function CourseSelection() {
                         </div>
                     )}
                 </div>
-                {hasPricingPlans && planConfirmed && (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 border border-gray-200 px-4 py-3.5">
-                    <div className="min-w-0 text-sm">
-                      <span className="text-gray-500">Selected plan: </span>
-                      <span className="font-semibold text-[#0b1120]">{getSelectedPricingOption()?.name}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => { setPlanConfirmed(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className="shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
-                    >
-                      Change plan
-                    </button>
+                {user && (
+                  <div ref={profileRef} className="site-checkout-panel scroll-mt-28">
+                    {profileSaved && !editingProfile ? (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <h2 className="text-lg font-semibold">Your details</h2>
+                          <p className="text-sm text-gray-600 break-words">{profileData.name} · {profileData.phone}</p>
+                        </div>
+                        <button type="button" className="site-text-action" onClick={() => setEditingProfile(true)}>Edit</button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-2.5 md:gap-3 mb-4 md:mb-6">
+                          <div className="w-9 h-9 md:w-10 md:h-10 bg-blue-100 rounded-lg flex items-center justify-center border-2 border-[#0b1120]">
+                              <UserCheck className="w-4 h-4 md:w-5 md:h-5 text-blue-600" />
+                          </div>
+                          <div>
+                              <h2 className="text-lg font-semibold">Your details</h2>
+                              <p className="font-bold text-gray-500 text-[11px] md:text-xs">Used for your course registration.</p>
+                          </div>
+                        </div>
+
+                        <form onSubmit={handleProfileSubmit} className="space-y-4 md:space-y-6">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+                            <div>
+                              <label className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5" htmlFor="checkout-name">Full name</label>
+                              <input
+                                id="checkout-name"
+                                required
+                                maxLength={20}
+                                value={profileData.name}
+                                onChange={e => {
+                                  setProfileData({...profileData, name: e.target.value});
+                                }}
+                                placeholder="Enter your name"
+                                className="site-field w-full"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5" htmlFor="checkout-phone">WhatsApp number</label>
+                              <input
+                                required
+                                id="checkout-phone"
+                                type="tel"
+                                inputMode="tel"
+                                maxLength={10}
+                                value={profileData.phone}
+                                onChange={e => {
+                                  const val = e.target.value.replace(/\D/g, '').slice(0, 10);
+                                  setProfileData({...profileData, phone: val});
+                                }}
+                                placeholder="e.g. 9876543210"
+                                className="site-field w-full"
+                              />
+                            </div>
+                          </div>
+
+                          <div role="group" aria-label="Gender">
+                            <p className="block text-[10px] md:text-[12px] font-black text-[#0b1120] uppercase mb-1 md:mb-1.5">Gender</p>
+                            <div className="grid grid-cols-2 gap-2 md:gap-3">
+                              {['MALE', 'FEMALE'].map(g => (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  aria-pressed={profileData.gender === g}
+                                  onClick={() => setProfileData({...profileData, gender: g})}
+                                  className={`py-2 md:py-2.5 rounded-xl border-[2.5px] md:border-[3px] font-black text-sm md:text-base transition-all ${profileData.gender === g ? 'bg-[#0b1120] text-white border-[#0b1120] shadow-[2px_2px_0px_#3b82f6] md:shadow-[3px_3px_0px_#3b82f6]' : 'bg-white text-[#0b1120] border-gray-100 hover:border-[#0b1120]'}`}
+                                >
+                                  {g}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <p className="flex items-start gap-1.5 text-[11px] md:text-xs text-gray-500 leading-snug">
+                              <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-px" />
+                              <span>Course access will be granted to <span className="font-semibold text-[#0b1120] break-all">{user?.email}</span>. Please ensure this is correct.</span>
+                          </p>
+
+                          {profileError && <p role="alert" className="text-sm text-red-700">{profileError}</p>}
+                          <button
+                            type="submit"
+                            disabled={isProcessing}
+                            className="site-action w-full py-2.5 md:py-3.5 bg-[#0b1120] text-white rounded-xl font-black text-sm md:text-lg border-2 border-[#0b1120] shadow-[4px_4px_0px_#3b82f6] md:shadow-[5px_5px_0px_#3b82f6] hover:translate-y-1 hover:shadow-none transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
+                          >
+                            {isProcessing ? <Loader2 className="animate-spin w-4 h-4 md:w-5 md:h-5" /> : <>Save details</>}
+                          </button>
+                        </form>
+                        {profileSaved && (
+                          <button type="button" className="site-text-action mt-3" onClick={() => {
+                            setProfileData(savedProfileData.current);
+                            setEditingProfile(false);
+                            setProfileError('');
+                          }}>Cancel edit</button>
+                        )}
+                      </>
+                    )}
                   </div>
                 )}
               </div>
 
               <div ref={summaryRef} className="lg:col-span-5 scroll-mt-24">
-                <div className="bg-white border border-black/5 rounded-3xl p-5 md:p-6 shadow-[0_8px_40px_rgba(0,0,0,0.07)] sticky top-24">
-                    <h3 className="text-base md:text-lg font-semibold tracking-tight text-[#0b1120] mb-3 md:mb-4 border-b border-gray-100 pb-3">Enrollment summary</h3>
+                <div className="site-checkout-panel lg:sticky lg:top-24">
+                    <h2 className="text-lg font-semibold mb-3">Order summary</h2>
+                    {hasPricingPlans && !needsPlanPick && <p className="text-sm text-gray-600 mb-3">{getSelectedPricingOption()?.name} plan</p>}
                     
                     <div className="space-y-3 mb-6">
                         {course.isBundle && (
@@ -1419,17 +1199,18 @@ export default function CourseSelection() {
                               <div className="flex gap-2">
                                 <input 
                                   type="text" 
-                                  placeholder="Discount or Referral Code" 
+                                  aria-label="Discount or referral code"
+                                  placeholder="Discount or referral code"
                                   value={discountCodeInput}
                                   onChange={(e) => setDiscountCodeInput(e.target.value.toUpperCase())}
-                                  className="flex-grow px-3 py-2 bg-gray-50 border-[2px] border-gray-200 rounded-lg font-black text-sm outline-none focus:border-[#10b981] uppercase placeholder:normal-case"
+                                  className="min-w-0 flex-1 px-3 py-2 bg-gray-50 border-[2px] border-gray-200 rounded-lg font-black text-sm outline-none focus:border-[#10b981] uppercase placeholder:normal-case"
                                 />
                                 <button 
-                                  onClick={applyDiscount}
-                                  disabled={isApplyingDiscount || !discountCodeInput.trim()}
-                                  className="px-4 py-2 bg-[#0b1120] text-white rounded-lg font-black text-xs hover:bg-gray-800 transition-colors disabled:opacity-50"
+                                  onClick={() => void applyDiscount()}
+                                  disabled={isApplyingDiscount || needsCoursePick || needsPlanPick || !discountCodeInput.trim()}
+                                  className="site-action-secondary px-4 py-2 bg-[#0b1120] text-white rounded-lg font-black text-xs hover:bg-gray-800 transition-colors disabled:opacity-50"
                                 >
-                                  {isApplyingDiscount ? 'WAIT...' : 'APPLY'}
+                                  {isApplyingDiscount ? 'Applying…' : 'Apply'}
                                 </button>
                               </div>
                         {discountError && <p className="text-red-500 font-bold text-[10px] uppercase">{discountError}</p>}
@@ -1446,7 +1227,7 @@ export default function CourseSelection() {
                         </div>
 
                         {paymentError && (
-                          <div className="p-3 bg-red-50 border-2 border-red-200 rounded-lg my-4">
+                          <div role="alert" className="p-3 bg-red-50 border-2 border-red-200 rounded-lg my-4">
                             <p className="text-red-600 font-bold text-[10px] uppercase leading-relaxed">{paymentError}</p>
                           </div>
                         )}
@@ -1497,11 +1278,8 @@ export default function CourseSelection() {
                             <div>
                                 <div className="text-[11px] font-black uppercase text-gray-400 mb-0.5 tracking-widest">Grand Total</div>
                                 <div className="flex items-end gap-2">
-                                    <div className="text-2xl font-black text-[#0b1120]">
-                                      ₹{Math.max(
-                                        calculateTotal() - (discountAmount || 0) - (referralDiscount || 0) - (coinsApplied || 0),
-                                        1
-                                      )}
+                                    <div className="text-2xl font-bold text-[#0b1120]" aria-live="polite">
+                                      {needsCoursePick || needsPlanPick ? '—' : `₹${grandTotal.toLocaleString('en-IN')}`}
                                     </div>
                                 </div>
                             </div>
@@ -1509,200 +1287,37 @@ export default function CourseSelection() {
                     </div>
 
                     <button
-                        ref={enrollCtaRef}
-                        onClick={handlePayment}
-                        disabled={isProcessing || selectedCourses.length === 0 || (isTierSelectionRequired() && !getSelectedPricingOption())}
-                        className="w-full py-3.5 bg-[#10b981] text-[#0b1120] rounded-xl font-black text-lg border-[3px] border-[#0b1120] shadow-[5px_5px_0px_#0b1120] hover:translate-y-1 hover:shadow-none transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:grayscale"
+                      type="button"
+                      ref={enrollCtaRef}
+                      onClick={() => void handlePayment()}
+                      disabled={isProcessing || needsCoursePick || needsPlanPick}
+                      className="site-action w-full py-3.5 flex items-center justify-center gap-2"
                     >
-                        {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : (
-                          selectedCourses.length === 0
-                            ? "Select a Course"
-                            : (isTierSelectionRequired() && !getSelectedPricingOption())
-                              ? "Select a Plan"
-                              : <>Enroll Now <ArrowRight className="w-5 h-5" /></>
-                        )}
+                      {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <>{paymentLabel} <ArrowRight className="w-4 h-4" /></>}
                     </button>
-
-                    <p className="mt-6 text-center text-[8px] font-black text-gray-400 uppercase tracking-widest leading-relaxed">
-                        Access will be granted immediately <br /> after successful payment verification.
+                    <p className="site-checkout-secure">
+                      <ShieldCheck size={16} aria-hidden="true" /> Secure payment by Razorpay
+                    </p>
+                    <p className="text-center text-xs text-gray-600 mt-2">
+                      <Link to="/terms" className="underline">Terms</Link>
+                      {' · '}
+                      <Link to="/refund" className="underline">Refund policy</Link>
                     </p>
                 </div>
               </div>
             </div>
-              )}
-
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Why Gen-Z IITian? Section */}
-        <div className="mt-32 mb-12">
-            <div className="text-center mb-10">
-                <h2 className="text-4xl md:text-5xl font-black text-[#0b1120] mb-4 tracking-tight">Why Gen-Z IITian?</h2>
-                <p className="text-lg md:text-xl text-gray-500 font-bold max-w-3xl mx-auto px-4 leading-relaxed">
-                    Most students fail the Qualifier not because they lack intelligence — but because they <span className="text-red-500 underline decoration-[3px]">lack structure.</span>
-                </p>
-            </div>
-
-            <div className="bg-white border-[4px] border-[#0b1120] rounded-[2.5rem] p-6 md:p-10 shadow-[15px_15px_0px_#0b1120] grid grid-cols-1 lg:grid-cols-3 gap-10 items-center">
-                <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
-                    {[
-                        { title: "Academic Structure", desc: "Meticulously designed roadmap for consistent progress." },
-                        { title: "Expert Strategy", desc: "Direct guidance from those who've cracked it." },
-                        { title: "Real-Time Support", desc: "Live doubt clearing and progress monitoring." },
-                        { title: "Mock Practice", desc: "High-yield PYQ analysis and exam-style simulator." }
-                    ].map((item, idx) => (
-                        <div key={idx} className="flex gap-4 items-start group">
-                            <div className="shrink-0 w-10 h-10 bg-green-50 border-[2px] border-[#0b1120] rounded-xl flex items-center justify-center shadow-[3px_3px_0px_#0b1120] group-hover:-translate-y-1 transition-transform">
-                                <CheckCircle2 className="w-5 h-5 text-[#10b981]" strokeWidth={3} />
-                            </div>
-                            <div>
-                                <h4 className="text-lg font-black text-[#0b1120] tracking-tight">{item.title}</h4>
-                                <p className="text-[10px] text-gray-500 font-bold mt-0.5 uppercase tracking-tighter leading-tight">{item.desc}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="lg:col-span-1 relative group">
-                    <div className="absolute -inset-2 bg-blue-50 rounded-3xl -rotate-1 group-hover:rotate-0 transition-transform -z-10 border-2 border-[#0b1120]" />
-                    <div className="bg-blue-600 border-[4px] border-[#0b1120] rounded-3xl p-6 md:p-8 shadow-[10px_10px_0px_#0b1120] relative overflow-hidden">
-                        <Quote className="absolute -top-2 -left-2 w-16 h-16 text-white/10 -rotate-12" />
-                        <p className="text-sm md:text-base font-black text-white italic leading-snug relative z-10">
-                            "Gen-Z IITian bridges the gap between self-study and success. We prepare you for the challenge of being an IITian."
-                        </p>
-                        <div className="mt-4 flex items-center gap-3 relative z-10">
-                            <div className="w-8 h-8 rounded-full border-2 border-white bg-blue-400" />
-                            <div>
-                                <div className="text-white font-black text-xs tracking-tight">Founder Team</div>
-                                <div className="text-blue-200 font-bold text-[8px] uppercase tracking-widest">IIT Madras Mentors</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
       </div>
 
-      <AnimatePresence>
-        {showExitOffer && (
-          <motion.div
-            key="exit-offer"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[260] flex items-center justify-center p-5 bg-black/45 backdrop-blur-md"
-            role="dialog"
-            aria-modal="true"
-            onClick={() => { pendingNavRef.current = null; setShowExitOffer(false); }}
-          >
-            <motion.div
-              onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, scale: 0.88, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 10 }}
-              transition={{ type: 'spring', bounce: 0.25, duration: 0.55 }}
-              className="relative w-full max-w-sm rounded-3xl bg-white p-7 sm:p-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.4)]"
-            >
-              <motion.div
-                animate={{ rotate: [0, -6, 6, -4, 4, 0] }}
-                transition={{ duration: 1.2, delay: 0.4, repeat: Infinity, repeatDelay: 2.5 }}
-                className="mx-auto mb-5 inline-flex flex-col items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-[0_16px_40px_-8px_rgba(16,185,129,0.6)]"
-              >
-                <span className="text-3xl font-bold leading-none">5%</span>
-                <span className="mt-1 text-xs font-semibold tracking-widest">OFF</span>
-              </motion.div>
-              <h3 className="text-2xl font-bold tracking-tight text-[#0b1120]">You have 5% off</h3>
-              <p className="mt-1.5 text-gray-500">Don&apos;t lose this offer. Apply code <span className="font-semibold text-[#0b1120]">GENZ5</span> before you go.</p>
-              <div className="mt-7 flex flex-col-reverse sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={cancelExitOffer}
-                  className="flex-1 rounded-full border border-black/15 bg-white py-3 text-sm font-semibold text-[#0b1120] hover:bg-gray-50 active:scale-[0.97] transition-all cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={acceptExitOffer}
-                  className="flex-1 rounded-full bg-emerald-500 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 active:scale-[0.97] transition-all cursor-pointer"
-                >
-                  Apply
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {hasPricingPlans && !planConfirmed && step === 'selection' && !showProfilePrompt && selectedPricingTier !== null && (
-          <motion.div
-            key="plan-continue-bar"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.45 }}
-            className="fixed inset-x-0 bottom-0 z-[120] border-t border-black/10 bg-white/90 backdrop-blur-xl px-4 md:px-8 pt-3 md:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-          >
-            <div className="mx-auto flex max-w-6xl items-center gap-4 md:gap-6 md:py-1">
-              <div className="min-w-0 flex-1 leading-tight">
-                <div className="truncate text-xs md:text-sm text-gray-500">{getSelectedPricingOption()?.name} plan</div>
-                <div className="text-lg md:text-3xl font-bold tracking-tight text-[#0b1120]">₹{getSelectedPricingOption()?.price}</div>
-              </div>
-              <button
-                type="button"
-                onClick={confirmPlan}
-                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-6 py-3 md:px-12 md:py-4 text-sm md:text-lg font-semibold text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 active:scale-[0.97] transition-all cursor-pointer"
-              >
-                Continue to Checkout <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {hasPricingPlans && planConfirmed && step === 'selection' && !showProfilePrompt && (
-          <motion.div
-            key="plan-pay-bar"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.45 }}
-            className="fixed inset-x-0 bottom-0 z-[120] border-t border-black/10 bg-white/90 backdrop-blur-xl px-4 md:px-8 pt-3 md:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-          >
-            <div className="mx-auto flex max-w-6xl items-center gap-4 md:gap-6 md:py-1">
-              <div className="min-w-0 flex-1 leading-tight">
-                <div className="truncate text-xs md:text-sm text-gray-500">{getSelectedPricingOption()?.name} plan · total</div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-lg md:text-3xl font-bold tracking-tight text-[#0b1120]">₹{grandTotal}</span>
-                  {listTotal > grandTotal && <span className="text-xs text-gray-400 line-through">₹{listTotal}</span>}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={onBannerEnroll}
-                disabled={isProcessing}
-                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-3 md:px-14 md:py-4 text-sm md:text-lg font-semibold text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 active:scale-[0.97] disabled:opacity-60 transition-all cursor-pointer"
-              >
-                {isProcessing ? <Loader2 className="animate-spin w-4 h-4" /> : <>{enrollLabel} <ArrowRight className="w-4 h-4" /></>}
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {step === 'selection' && !showProfilePrompt && !hasPricingPlans && (
+      {!needsCoursePick && !needsPlanPick && (
         <StickyEnrollBanner
           courseName={course.name}
           price={grandTotal}
           originalPrice={listTotal > grandTotal ? listTotal : null}
           watchRef={enrollCtaRef}
           watchKey={`${selectedCourses.join(',')}:${selectedPricingTier ?? 'none'}`}
-          onClick={onBannerEnroll}
-          label={enrollLabel}
+          onClick={() => summaryRef.current?.scrollIntoView({ block: 'start' })}
+          label="Review order"
           busy={isProcessing}
         />
       )}

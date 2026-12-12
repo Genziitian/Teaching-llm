@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
 
 /* ════════════════════════════════════════════════════════════════════════
    Dashboard redesign — neutral, flat, ink-on-paper.
@@ -820,7 +820,8 @@ body .calendar-desktop-only [style*="repeat(7, 1fr)"] > div { border-color: var(
 
 /* ───────── Courses list: art cards + toolbar (matches the design screenshot) ───────── */
 .gz-courses-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-.gz-courses-bar__search { flex: 1 1 260px; }
+.gz-courses-bar__field { flex: 1 1 260px; display: flex; align-items: center; min-width: 0; }
+.gz-courses-bar__search { flex: 1 1 auto; width: 100%; min-width: 0; }
 .gz-cc-grid--courses { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .gz-cc__banner--art { height: 150px; overflow: hidden; background: var(--gz-shell); }
 .gz-cc__banner--art img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -832,6 +833,190 @@ body .calendar-desktop-only [style*="repeat(7, 1fr)"] > div { border-color: var(
 .gz-cc.is-expired { filter: grayscale(1) opacity(.85); }
 .mobile-only-feedback-btn { display: none; }
 @media (max-width: 767px) { .gz-cc-grid--courses { grid-template-columns: 1fr 1fr; gap: 10px; } .gz-cc__banner--art, .gz-cc__banner--help { height: 96px; } .mobile-only-feedback-btn { display: inline-flex; } }
+
+.gz-enrolled-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 244px), 1fr));
+  gap: 16px;
+}
+.gz-enrolled-card {
+  position: relative;
+  padding: 8px;
+  border-radius: 20px;
+}
+.gz-enrolled-card .gz-cc__banner {
+  height: auto;
+  aspect-ratio: 16 / 8;
+  border-radius: 13px;
+}
+.gz-enrolled-card .gz-cc__body { padding: 13px 10px 8px; gap: 10px; }
+.gz-enrolled-card .gz-cc__name { font-size: 17px; }
+.gz-enrolled-card .gz-cc__tag { background: var(--gz-chip); }
+.gz-enrolled-card .gz-cc__info { display: grid; place-content: center; width: 32px; height: 32px; }
+.gz-enrolled-card button { z-index: 2; }
+.gz-enrolled-card .gz-cc__body button { position: relative; }
+.gz-enrolled-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: auto 0 0;
+  padding: 10px 0 0;
+  color: var(--gz-ink-3);
+  font-size: 12px;
+  list-style: none;
+}
+.gz-enrolled-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--gz-chip);
+  color: var(--gz-ink);
+  font-weight: 600;
+}
+.gz-enrolled-open:hover { background: var(--gz-line); }
+.gz-enrolled-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+
+.gz-preview-course-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr)); }
+.gz-v2-courses-bar {
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.gz-preview-course-card .gz-v2-course-level {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.gz-preview-course-card .gz-cc__expired { position: absolute; }
+.gz-preview-course-title { display: flex; align-items: flex-start; gap: 8px; }
+.gz-preview-course-title h2 { flex: 1; }
+.gz-preview-course-title .gz-cc__info {
+  position: relative;
+  inset: auto;
+  flex: 0 0 32px;
+  background: var(--well);
+  color: var(--ink-3);
+}
+.gz-preview-course-card .gz-preview-course-open {
+  min-height: 36px;
+  margin-top: auto;
+  align-self: flex-start;
+  gap: 10px;
+}
+.gz-preview-course-open svg { color: var(--lime); }
+.gz-preview-course-card ul svg { color: var(--cobalt); }
+.gz-preview-course-grid .gz-cc--help .gz-cc__banner { background: var(--cobalt-soft); }
+.gz-preview-course-grid .gz-cc--help .gz-cc__arrow { background: var(--lime); color: var(--lime-ink); }
+
+body .dashboard-v2-feature-scroll .gz-chead {
+  border: 0 !important;
+  border-radius: var(--r) !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg,
+.dashboard-v2-feature-scroll .mcd-course-hero {
+  background: radial-gradient(ellipse at 95% 100%, #2436a7 0%, var(--ink) 64%) !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg { padding: 12px !important; }
+body .dashboard-v2-feature-scroll .gz-chead__bg h1 {
+  color: #fff !important;
+  font-size: clamp(26px, 4vw, 40px) !important;
+  letter-spacing: -.04em;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg :is(p, a, span[style*='font-size: 12px']:not([style*='border-radius'])) {
+  color: #d7d8e2 !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg span[style*='border-radius: 14px']:not([style*='255, 165, 0']) {
+  background: #ffffff1c !important;
+  color: #fff !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg button:not(.gz-bn-edit) {
+  border-radius: 999px !important;
+  background: var(--lime) !important;
+  color: var(--lime-ink) !important;
+}
+body .dashboard-v2-feature-scroll .gz-tab[data-active="true"] {
+  border-bottom-color: var(--cobalt) !important;
+  color: var(--cobalt) !important;
+}
+.dashboard-v2-feature-scroll .mcd-course-hero { border-radius: var(--r) !important; }
+
+.dashboard-v2-feature-scroll {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.dashboard-v2-feature-scroll .page-container,
+.dashboard-v2-feature-scroll .dashboard-inner-page {
+  max-width: 100%;
+}
+.dashboard-v2-feature-scroll :is(.gz-tabs button.is-on, .gz-seg button.on) {
+  background: var(--cobalt);
+  color: #fff;
+  box-shadow: none;
+}
+.dashboard-v2-feature-scroll .gz-tabs .is-on .gz-count {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.dashboard-v2-feature-scroll .btn-primary {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+.dashboard-v2-feature-scroll .btn-primary:hover {
+  background: #203cc4;
+  border-color: #203cc4;
+}
+
+.community-personal-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gz-user-admin .gz-user-admin__header {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 12px;
+}
+.gz-user-admin__tools, .gz-analysis-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--gz-line);
+  border-radius: 16px;
+  background: var(--gz-panel);
+}
+.gz-user-admin__field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--gz-line);
+  border-radius: 10px;
+  background: var(--gz-card);
+}
+.gz-user-admin__search { flex: 1 1 260px; min-width: 0; }
+.gz-user-admin__field:focus-within { border-color: var(--gz-blue); }
+.gz-user-admin__field svg { flex-shrink: 0; }
+.gz-user-admin__field :is(input, select) { min-width: 0; }
+.gz-user-admin .admin-user-row {
+  border: 1px solid var(--gz-line);
+  border-radius: 14px;
+  background: var(--gz-card);
+}
+.gz-user-admin .admin-user-row:hover { border-color: var(--gz-line-hover); }
+.gz-analysis-tools { justify-content: space-between; }
+.gz-analysis-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
 
 /* Course page header: text left, art right (as in the design) */
 body .gz-chead__bg { display: flex !important; flex-wrap: wrap; gap: 16px; align-items: stretch; padding: 6px !important; }
@@ -1153,3 +1338,340 @@ body .dashboard-layout [style*="backdrop-filter: blur"]:not(.gz-modal-scrim):not
 /* Community composer: one bar; the border darkens while typing */
 .cm-composer:focus-within { border-color: var(--gz-ink-3) !important; }
 .cm-composer button:not(:disabled):not([title='Send message']):not([title='Save changes']):hover { background: color-mix(in srgb, var(--gz-ink) 7%, transparent) !important; }
+
+/* ───────── V2 consistency pass (courses list + course page) ─────────
+   Blue = where you are, ink pill = filter, lime = the main action. */
+
+.gz-v2-courses-bar {
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+}
+.gz-v2-courses-bar .gz-courses-bar__field {
+  gap: 10px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--muted);
+}
+.gz-v2-courses-bar .gz-courses-bar__field:focus-within { box-shadow: 0 0 0 2px var(--cobalt); }
+.gz-v2-courses-bar .gz-courses-bar__search {
+  height: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  font: inherit;
+  color: var(--fg);
+}
+.dashboard-v2-feature-scroll .gz-v2-courses-bar .gz-tabs {
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--well);
+}
+.dashboard-v2-feature-scroll .gz-v2-courses-bar .gz-tabs button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+.dashboard-v2-feature-scroll .gz-v2-courses-bar .gz-tabs button.is-on { background: var(--ink); color: #fff; }
+
+.gz-preview-course-title { align-items: center; }
+.gz-preview-course-title .gz-cc__info { flex-basis: 28px; width: 28px; height: 28px; margin: -4px 0; }
+
+.gz-v2-more-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 100%;
+  padding: 22px;
+  border-radius: var(--r);
+  border: 1.5px dashed #cfcfca;
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.gz-v2-more-card:hover { border-color: var(--cobalt); background: #fff6; }
+.gz-v2-more-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+.gz-v2-more-card strong { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.gz-v2-more-card small { color: var(--muted); font-size: 13px; line-height: 1.45; max-width: 30ch; }
+.gz-v2-more-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--cobalt);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+/* course page header tags */
+body .dashboard-v2-feature-scroll .gz-chead__bg span.gz-chead-level.gz-chead-level[class] {
+  background: var(--lime) !important;
+  color: var(--lime-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg span.gz-chead-teacher.gz-chead-teacher[class] {
+  background: #ffffff1a !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+body .dashboard-v2-feature-scroll .gz-chead__bg .gz-chead-counts {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11.5px !important;
+}
+
+/* course page tabs: one pill bar, active tab in cobalt */
+.dashboard-v2-feature-scroll .gz-ctabbar {
+  align-items: center !important;
+  margin-bottom: 18px !important;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+}
+.dashboard-v2-feature-scroll .gz-ctabs {
+  gap: 2px !important;
+  flex: 0 1 auto !important;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  scrollbar-width: none;
+}
+body .dashboard-v2-feature-scroll .gz-ctabs .gz-tab {
+  height: 38px;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px;
+  color: var(--muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+}
+body .dashboard-v2-feature-scroll .gz-ctabs .gz-tab:hover { color: var(--fg) !important; background: var(--well) !important; }
+body .dashboard-v2-feature-scroll .gz-ctabs .gz-tab[data-active="true"] {
+  background: var(--cobalt) !important;
+  color: #fff !important;
+}
+.dashboard-v2-feature-scroll .gz-csearch { padding-bottom: 0 !important; }
+.dashboard-v2-feature-scroll .gz-csearch input {
+  height: 46px !important;
+  padding-left: 38px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--card) !important;
+  font: inherit;
+}
+.dashboard-v2-feature-scroll .gz-csearch input:focus { box-shadow: 0 0 0 2px var(--cobalt) !important; outline: none; }
+.dashboard-v2-feature-scroll .gz-csearch svg { left: 15px !important; }
+.dashboard-v2-feature-scroll .gz-cempty {
+  border: 0 !important;
+  border-radius: var(--r) !important;
+  background: var(--card) !important;
+  box-shadow: none !important;
+}
+.dashboard-v2-feature-scroll .gz-cempty p:first-of-type { color: var(--fg); font-weight: 600 !important; }
+
+/* Mobile: the courses toolbar wraps, so it becomes a rounded card instead of a pill. */
+@media (max-width: 767px) {
+  .gz-v2-courses-bar { border-radius: 20px; padding: 8px; }
+  .gz-v2-courses-bar .gz-courses-bar__field { flex-basis: 100%; }
+}
+
+/* Mobile course page: lime "new" tag instead of red, flat cards. */
+.dashboard-v2-feature-scroll .mcd-topic-card span[style*='239, 68, 68'],
+.dashboard-v2-feature-scroll .mcd-redesigned-new-badge {
+  background: var(--lime) !important;
+  color: var(--lime-ink) !important;
+  box-shadow: none !important;
+}
+.dashboard-v2-feature-scroll .mcd-topic-card {
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+.dashboard-v2-feature-scroll .mcd-topic-card > button { background: var(--card) !important; }
+
+/* ───────── V2 consistency pass 2: Store, Free resources, Jobs, Support, Feedback, Settings ───────── */
+
+/* Store: toolbar pills, lime Create, v2 heading and cards */
+.dashboard-v2-feature-scroll .store-header-banner { padding: 0 !important; margin-bottom: 8px !important; }
+.dashboard-v2-feature-scroll .store-toolbar :is(a, button) {
+  height: 42px;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.dashboard-v2-feature-scroll .store-toolbar a,
+.dashboard-v2-feature-scroll .store-toolbar button:not(.store-create) {
+  background: var(--card) !important;
+  color: var(--ink-3) !important;
+}
+.dashboard-v2-feature-scroll .store-toolbar .store-create {
+  background: var(--lime) !important;
+  color: var(--lime-ink) !important;
+}
+.dashboard-v2-feature-scroll .store-hero h2 {
+  font-size: clamp(32px, 4vw, 44px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.045em !important;
+}
+.dashboard-v2-feature-scroll .store-poster .artwrap { border-radius: var(--r) !important; }
+.dashboard-v2-feature-scroll .store-soon {
+  border: 1.5px dashed #cfcfca !important;
+  background: transparent !important;
+}
+.dashboard-v2-feature-scroll .store-soon .ic { background: var(--card) !important; }
+.dashboard-v2-feature-scroll .store-soon span.tag { background: var(--card) !important; color: var(--muted); font-weight: 500 !important; }
+.dashboard-v2-feature-scroll .store-mine-card { border: 0 !important; border-radius: var(--r) !important; box-shadow: none !important; }
+.dashboard-v2-feature-scroll .store-mine-card .ic { background: var(--cobalt) !important; color: #fff; }
+.dashboard-v2-feature-scroll .store-mine-card .store-mine-ic--alt { background: var(--ink) !important; }
+
+/* Free resources: show the whole banner instead of a cropped square */
+.dashboard-v2-feature-scroll .gz-banner { border: 0; border-radius: var(--r); padding: 8px; }
+.dashboard-v2-feature-scroll .gz-banner__img { height: auto; aspect-ratio: 3 / 1; border-radius: 15px; }
+.dashboard-v2-feature-scroll .gz-banner__foot { padding: 12px 10px 6px; }
+.dashboard-v2-feature-scroll .gz-banner__title { font-size: 17px; }
+.dashboard-v2-feature-scroll .gz-banner .gz-pill { background: var(--well); color: var(--ink-3); border-radius: 999px; padding: 4px 10px; }
+.dashboard-v2-feature-scroll .gz-banner .gz-link { color: var(--cobalt); font-weight: 600; }
+
+/* Cards rendered with inline styles (Feedback, Support, Transactions, Settings, Jobs):
+   flatter v2 cards with the v2 radius. */
+.dashboard-v2-feature-scroll .page-container [style*='border-radius: 14px'][style*='var(--surface)'],
+.dashboard-v2-feature-scroll .page-container [style*='border-radius: 16px'][style*='var(--surface)'],
+.dashboard-v2-feature-scroll .page-container [style*='border-radius: 20px'][style*='var(--surface)'],
+.dashboard-v2-feature-scroll .page-container .card {
+  border-color: transparent !important;
+  border-radius: var(--r) !important;
+  box-shadow: none !important;
+}
+
+/* Buttons painted with the old black/indigo inline colours become v2 pills */
+.dashboard-v2-feature-scroll .page-container button[style*='border-radius'][style*='var(--text-primary)'],
+.dashboard-v2-feature-scroll .page-container button[style*='border-radius'][style*='var(--primary)'] {
+  border-radius: 999px !important;
+}
+
+/* The older redesign squared pill buttons to 10px and big cards to 16px;
+   inside the v2 shell they stay pills and 22px cards. */
+body .dashboard-v2-feature-scroll :is(.page-container, .gz-page) :is(button, a)[style*="border-radius: 50px"],
+body .dashboard-v2-feature-scroll :is(.page-container, .gz-page) :is(button, a)[style*="border-radius: 999px"] { border-radius: 999px !important; }
+body .dashboard-v2-feature-scroll :is(.page-container, .gz-page) :is([style*="border-radius: 28px"], [style*="border-radius: 24px"], [style*="border-radius: 22px"]) { border-radius: var(--r) !important; }
+body .dashboard-v2-feature-scroll :is(.page-container, .gz-page) .card { border-color: transparent; border-radius: var(--r); }
+
+/* Feedback: cards in a grid, ink pill buttons */
+.dashboard-v2-feature-scroll .gz-feedback-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+.dashboard-v2-feature-scroll .gz-feedback-list > div { padding: 22px !important; }
+.dashboard-v2-feature-scroll .gz-feedback-list h3 { font-size: 18px !important; letter-spacing: -0.025em; }
+.dashboard-v2-feature-scroll .gz-feedback-btn {
+  margin-top: auto !important;
+  padding: 0 20px !important;
+  height: 42px;
+  background: var(--ink) !important;
+}
+.dashboard-v2-feature-scroll .gz-feedback-list > div:first-child .gz-feedback-btn {
+  background: var(--lime) !important;
+  color: var(--lime-ink) !important;
+}
+
+/* Jobs: v2 cards, ink pill Apply */
+.dashboard-v2-feature-scroll .gz-job-card { border: 0 !important; border-radius: var(--r) !important; padding: 22px !important; }
+.dashboard-v2-feature-scroll .gz-job-apply { height: 42px; border-radius: 999px !important; background: var(--ink) !important; color: #fff !important; }
+.dashboard-v2-feature-scroll .gz-job-details { height: 42px; border: 0 !important; border-radius: 999px !important; background: var(--well) !important; }
+
+/* Settings: festive switches drew their own indigo; use cobalt like every other switch */
+.dashboard-v2-feature-scroll [style*='background: rgb(79, 70, 229)'] { background: var(--cobalt) !important; }
+.dashboard-v2-feature-scroll svg[stroke='#3636e8'] { stroke: var(--cobalt); }
+
+/* Old phone-only "back + title" bars: the v2 shell already gives every page a title
+   and the bottom navigation, so they would only repeat the heading. */
+body .dashboard-v2-feature-scroll .mobile-back-header { display: none !important; }
+.dashboard-v2-feature-scroll .store-header-banner { background: transparent !important; box-shadow: none !important; }
+.dashboard-v2-feature-scroll .store-soon span.tag { white-space: nowrap; }
+
+/* GenZie chat launcher inside v2: the home-page mascot instead of the sparkle tile. */
+body .dashboard-v2-feature-scroll .genie-fab {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #141414;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%232546f5'%3E%3Ccircle cx='40' cy='62' r='25'/%3E%3Ccircle cx='62' cy='44' r='29'/%3E%3Ccircle cx='84' cy='62' r='23'/%3E%3Ccircle cx='60' cy='74' r='28'/%3E%3C/g%3E%3Cellipse cx='48' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Cellipse cx='72' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Ccircle cx='50' cy='63' r='5' fill='%23141414'/%3E%3Ccircle cx='74' cy='63' r='5' fill='%23141414'/%3E%3Cpath d='M70 82 q5 5 10 0' stroke='%23141414' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 46px no-repeat;
+  box-shadow: 0 3px 0 #141414;
+}
+body .dashboard-v2-feature-scroll .genie-fab > svg { display: none; }
+body .dashboard-v2-feature-scroll .genie-fab-label {
+  right: 74px;
+  border: 2px solid #141414;
+  background: #fff;
+  color: #141414;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+}
+body .dashboard-v2-feature-scroll .genie-hello {
+  bottom: 98px;
+  border: 2px solid #141414;
+  border-radius: 20px;
+  background: #fff;
+  color: #141414;
+  box-shadow: 0 4px 0 #141414;
+}
+body .dashboard-v2-feature-scroll .genie-hello-t { font-family: 'Fraunces', Georgia, serif; font-weight: 700; }
+body .dashboard-v2-feature-scroll .genie-hello-s { color: #6b6b6b; }
+body .dashboard-v2-feature-scroll .genie-avatar {
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%232546f5'%3E%3Ccircle cx='40' cy='62' r='25'/%3E%3Ccircle cx='62' cy='44' r='29'/%3E%3Ccircle cx='84' cy='62' r='23'/%3E%3Ccircle cx='60' cy='74' r='28'/%3E%3C/g%3E%3Cellipse cx='48' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Cellipse cx='72' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Ccircle cx='50' cy='63' r='5' fill='%23141414'/%3E%3Ccircle cx='74' cy='63' r='5' fill='%23141414'/%3E%3Cpath d='M70 82 q5 5 10 0' stroke='%23141414' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 26px no-repeat;
+  border: 1.5px solid #141414;
+  border-radius: 50%;
+}
+body .dashboard-v2-feature-scroll .genie-avatar > svg { display: none; }
+body .dashboard-v2-feature-scroll .genie-title { font-family: 'Fraunces', Georgia, serif; font-weight: 700; }
+
+/* Old-page buttons inside v2 use the same type as the v2 and home-page pills. */
+body .dashboard-v2-feature-scroll :is(.gz-btn, .btn, .store-create, .gz-feedback-btn, .gz-job-apply) {
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-weight: 600 !important;
+}
+body .dashboard-v2-feature-scroll :is(.store-create, .gz-feedback-btn, .gz-job-apply) {
+  border: 2px solid #141414 !important;
+}
+
+/* Route loading screen inside v2: soft rounded skeletons that match the cards. */
+body .dashboard-v2-feature-scroll .page-container > .card.skeleton {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(90deg, #e6e5df 25%, #f1f0ea 50%, #e6e5df 75%) !important;
+  background-size: 200% 100% !important;
+  animation: v2Shimmer 1.4s ease-in-out infinite !important;
+  box-shadow: none !important;
+}
+body .dashboard-v2-feature-scroll .page-container > .grid-3 > .card.skeleton {
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(90deg, #e6e5df 25%, #f1f0ea 50%, #e6e5df 75%) !important;
+  background-size: 200% 100% !important;
+  animation: v2Shimmer 1.4s ease-in-out infinite !important;
+  box-shadow: none !important;
+}
+@keyframes v2Shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+@media (max-width: 600px) {
+  body .dashboard-v2-feature-scroll .genie-hello { display: none; }
+}

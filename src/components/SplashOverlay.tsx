@@ -132,20 +132,17 @@ export default function SplashOverlay() {
     <div className="gz-splash" role="presentation">
       {showLoader ? (
         <div className="gz-splash__card">
-          {/* GenZ IITIAN logo */}
-          <img
-            src={logoSrc}
-            alt="GenZ IITIAN"
-            onLoad={() => setImageLoaded(true)}
-            className="gz-splash__logo"
-          />
+          <div className="gz-splash__brand">
+            <span className="gz-splash__word">Gen-Z IITian</span>
+            <span className="gz-splash__tag">Clear every term, one week at a time</span>
+          </div>
 
           {/* Progress */}
           <div className="gz-splash__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
             <div className="gz-splash__fill" style={{ width: `${progress}%` }} />
           </div>
           <div className="gz-splash__status">
-            <span>Loading</span>
+            <span>Getting things ready</span>
             <span>{Math.round(progress)}%</span>
           </div>
 
@@ -165,35 +162,26 @@ export default function SplashOverlay() {
 
       <style>{`
         .gz-splash {
-          --gz-splash-bg: #ececea; --gz-splash-card: #fbfbfa; --gz-splash-line: #e7e7e3;
-          --gz-splash-ink: #171717; --gz-splash-ink3: #6b6b68; --gz-splash-ink4: #8a8a86; --gz-splash-track: #e7e7e3;
+          --gz-splash-bg: #efefec; --gz-splash-ink: #141414; --gz-splash-muted: #66655f;
           position: fixed; inset: 0; z-index: 999999; background: var(--gz-splash-bg);
           display: flex; align-items: center; justify-content: center; padding: 16px; user-select: none;
           font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--gz-splash-ink);
         }
-        :root[data-theme="dark"] .gz-splash {
-          --gz-splash-bg: #0c0c0d; --gz-splash-card: #151517; --gz-splash-line: #26262a;
-          --gz-splash-ink: #ededeb; --gz-splash-ink3: #a1a19c; --gz-splash-ink4: #77777a; --gz-splash-track: #26262a;
-        }
-        :root[data-theme="black"] .gz-splash {
-          --gz-splash-bg: #000; --gz-splash-card: #0a0a0a; --gz-splash-line: #1e1e1e;
-          --gz-splash-ink: #f2f2f0; --gz-splash-ink3: #a1a19c; --gz-splash-ink4: #77777a; --gz-splash-track: #1e1e1e;
-        }
         .gz-splash__card {
-          width: 100%; max-width: 400px; background: var(--gz-splash-card); border: 1px solid var(--gz-splash-line);
-          border-radius: 18px; padding: 32px 28px 24px; display: flex; flex-direction: column; align-items: center;
+          width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center;
           animation: splashFadeIn .3s ease-out;
         }
-        .gz-splash__logo { width: 150px; height: auto; margin-bottom: 28px; }
-        :root[data-theme="dark"] .gz-splash__logo, :root[data-theme="black"] .gz-splash__logo { filter: invert(1) hue-rotate(180deg); }
-        .gz-splash__bar { width: 100%; height: 4px; border-radius: 999px; background: var(--gz-splash-track); overflow: hidden; }
-        .gz-splash__fill { height: 100%; background: var(--gz-splash-ink); border-radius: 999px; transition: width .1s linear; }
+        .gz-splash__brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 26px; text-align: center; }
+        .gz-splash__word { font-family: 'Fraunces', Georgia, serif; font-size: clamp(34px, 7vw, 46px); font-weight: 700; letter-spacing: -.025em; line-height: 1; }
+        .gz-splash__tag { font-size: 14px; color: var(--gz-splash-muted); }
+        .gz-splash__bar { width: 100%; height: 14px; padding: 2px; box-sizing: border-box; border-radius: 999px; background: #fff; border: 2px solid var(--gz-splash-ink); overflow: hidden; }
+        .gz-splash__fill { height: 100%; background: #c6f432; border-radius: 999px; transition: width .1s linear; }
         .gz-splash__status {
           width: 100%; display: flex; justify-content: space-between; margin-top: 10px;
-          font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .06em;
-          text-transform: uppercase; color: var(--gz-splash-ink4);
+          font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .04em;
+          color: var(--gz-splash-muted);
         }
-        .gz-splash__fact { width: 100%; margin-top: 22px; }
+        .gz-splash__fact { width: 100%; margin-top: 26px; }
         @keyframes splashFadeIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) { .gz-splash__card { animation: none; } .gz-splash__fill { transition: none; } }
       `}</style>

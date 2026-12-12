@@ -60,7 +60,7 @@ export default function StickyEnrollBanner({
 
   const showStrike = originalPrice != null && originalPrice > price;
   const actionClass =
-    'shrink-0 inline-flex items-center justify-center gap-1 whitespace-nowrap px-3.5 sm:px-6 py-3 sm:py-3.5 bg-[#0b1120] text-white rounded-xl font-black text-xs sm:text-base border-2 border-[#0b1120] shadow-[3px_3px_0px_#10b981] hover:bg-white hover:text-[#0b1120] active:translate-y-0.5 active:shadow-none transition-all disabled:opacity-60';
+    'site-action shrink-0 inline-flex items-center justify-center gap-1 whitespace-nowrap px-3.5 sm:px-6 py-3 sm:py-3.5 bg-[#0b1120] text-white rounded-xl font-black text-xs sm:text-base border-2 border-[#0b1120] shadow-[3px_3px_0px_#10b981] hover:bg-white hover:text-[#0b1120] active:translate-y-0.5 active:shadow-none transition-all disabled:opacity-60';
 
   const action = href ? (
     <Link to={href} className={actionClass}>

@@ -1,0 +1,23 @@
+.page { max-width:1440px; width:calc(100% - 28px); margin:14px auto; font-family:Geist,system-ui,sans-serif; color:#171815; }
+.page .frame { background:#c6f432; border-radius:30px; padding:clamp(7px,1vw,14px); }
+.frame .hero { position:relative; padding:48px 22px 32px; text-align:center; background:#fbfaf3; border-radius:20px; }
+.hero .back { position:absolute; top:18px; left:20px; display:inline-flex; align-items:center; gap:4px; color:#2546f5; font-size:14px; font-weight:600; }
+.hero .level { color:#2546f5; text-transform:uppercase; font:600 12px/1.5 'Geist Mono',monospace; letter-spacing:.08em; }
+.hero h1,.library h2 { font-family:Fraunces,Georgia,serif; letter-spacing:-.035em; line-height:1.08; }
+.hero h1 { font-size:clamp(38px,5.3vw,72px); margin:8px 0; overflow-wrap:anywhere; }
+.hero h1 svg { display:inline-block; width:.85em; height:.85em; vertical-align:-.08em; }
+.hero p,.resource p,.empty { color:#595952; }
+.page .library { margin:14px 0; padding:clamp(18px,3vw,44px); background:#fbfaf3; border-radius:24px; min-height:340px; }
+.library .filters { display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid #d8d8cf; padding-bottom:18px; }
+.filters button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; min-height:44px; border:1px solid #d8d8cf; border-radius:24px; background:white; font-weight:600; cursor:pointer; }
+.filters button[aria-pressed=true] { background:#2546f5; color:white; border-color:#2546f5; }
+.filters small { opacity:.85; }
+.library h2 { font-size:clamp(28px,3vw,42px); margin:24px 0 16px; }
+.library .group { margin:18px 0 10px; font-size:18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px; }
+.library .resource { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px; min-width:0; padding:18px; border-radius:16px; background:white; border:1px solid #dcdcd2; text-decoration:none; }
+.resource:hover,.resource:focus-visible { border-color:#2546f5; }
+.resource strong { font-size:17px; overflow-wrap:anywhere; }
+.resource p { margin:4px 0 0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.resource .icon { display:grid; place-items:center; background:#ecf0ff; color:#2546f5; border-radius:12px; width:40px; height:40px; }
+@media(max-width:560px){ .library .filters { display:grid; grid-template-columns:1fr 1fr; } .frame .hero { padding-top:56px; } }

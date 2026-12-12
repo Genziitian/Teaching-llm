@@ -3,13 +3,11 @@
 import React, { useEffect } from 'react';
 import { useLocation, useSearchParams } from '@/landing/shims/router';
 import { saveReferralCookie } from '@/landing/lib/referral';
-import Navbar from '@/landing/components/Navbar';
-import Footer from '@/landing/components/Footer';
-import MobileNav from '@/landing/components/mobile/MobileNav';
 import ErrorBoundary from '@/landing/components/ErrorBoundary';
 import LoginModal from '@/landing/components/LoginModal';
 import WelcomeModal from '@/landing/components/WelcomeModal';
-import SaleTicker from '@/landing/components/SaleTicker';
+import PromoStrip from '@/landing/home-v3/PromoStrip';
+import { SiteHeader, SiteFooterBar } from '@/landing/home-v3/SiteChrome';
 import CartReminderModal from '@/landing/components/CartReminderModal';
 
 // Captures ?ref=CODE from the URL and saves it to localStorage with 24h expiry
@@ -35,11 +33,10 @@ export default function LandingChrome({ children }: { children: React.ReactNode 
   const location = useLocation();
   const path = location.pathname;
   const isCheckoutPage = path.startsWith('/checkout/');
-  const isCoursesPage = path === '/explore/courses';
   const isManagerPage = path.startsWith('/manager');
-  const isOneOnOnePage = path === '/one-to-one' || path === '/1-on-1';
-  // Full-page job application: hide the mobile tab bar so the sticky submit bar has room
   const isCareerApplyPage = path.startsWith('/careers/apply');
+  // Redesigned home ships its own nav and footer
+  const isHome = path === '/' || path === '/home-v2' || path === '/home-v3';
 
   // Global SEO settings (optional; served by the /api/site routes)
   useEffect(() => {
@@ -69,20 +66,18 @@ export default function LandingChrome({ children }: { children: React.ReactNode 
       <ErrorBoundary>
         <div className="min-h-screen bg-white text-[#0b1120] font-sans selection:bg-blue-100 flex flex-col">
           <ScrollToTop />
-          <CartReminderModal />
-          {!isManagerPage && <Navbar />}
-          {(path === '/' || path.startsWith('/checkout')) && <SaleTicker />}
-          {/* pb on mobile clears the fixed bottom tab bar; removed on checkout + manager */}
-          <main className={`flex-grow ${isCheckoutPage || isManagerPage || isCareerApplyPage ? '' : 'pb-24 md:pb-0'}`}>
-            {children}
-          </main>
-          {/* Footer is hidden on mobile: the bottom-nav Menu tab covers all links there */}
-          {!isCheckoutPage && !isCoursesPage && !isManagerPage && !isOneOnOnePage && (
-            <div className="hidden md:block">
-              <Footer />
-            </div>
+          {!isCheckoutPage && <CartReminderModal />}
+          {isManagerPage ? null : isHome ? (
+            <PromoStrip />
+          ) : (
+            <>
+              {!isCheckoutPage && <PromoStrip />}
+              <SiteHeader />
+            </>
           )}
-          {!isCheckoutPage && !isManagerPage && !isCareerApplyPage && <MobileNav />}
+          <main className={`flex-grow ${isHome || isManagerPage ? '' : 'site-v3'}`}>{children}</main>
+          {/* Checkout and job applications stay focused: no footer. */}
+          {!isCheckoutPage && !isManagerPage && !isCareerApplyPage && !isHome && <SiteFooterBar />}
         </div>
       </ErrorBoundary>
     </>

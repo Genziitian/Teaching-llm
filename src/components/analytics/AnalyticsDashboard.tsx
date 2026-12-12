@@ -86,10 +86,10 @@ function AnalyticsDashboardInner() {
 
   // ─── Shared Styles ─────────────────────────────────────────────────
   const neuCard: React.CSSProperties = {
-    borderRadius: '14px',
+    borderRadius: '18px',
     background: 'var(--surface)',
     border: '1px solid var(--border)',
-    boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05)',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
     padding: '24px',
   }
 
@@ -221,7 +221,7 @@ function AnalyticsDashboardInner() {
     <div className="fade-in ad-root" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
       <style>{`
-        .ad-root { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .ad-root { font-family: var(--gz-font, system-ui), sans-serif; -webkit-font-smoothing: antialiased; }
         .ad-card { transition: transform .35s cubic-bezier(.2,.9,.3,1.2), box-shadow .3s ease; }
         .ad-kpi:hover { transform: translateY(-2px); }
         .ad-kpi:active { transform: scale(.98); transition-duration: .1s; }
@@ -245,7 +245,7 @@ function AnalyticsDashboardInner() {
       `}</style>
 
       {/* ─── Timer + Filter Bar ─────────────────────────────────────── */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="gz-analysis-tools">
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div className="ad-seg" role="group" aria-label="Date range">
             {(Object.keys(RANGE_LABELS) as RangeKey[]).map(key => (
@@ -254,7 +254,7 @@ function AnalyticsDashboardInner() {
               </button>
             ))}
           </div>
-          <select id="course-select" className="ad-select" value={selectedCourse} onChange={(e) => setSelectedCourse(e.target.value)}>
+          <select id="course-select" aria-label="Filter analytics by course" className="ad-select" value={selectedCourse} onChange={(e) => setSelectedCourse(e.target.value)}>
             <option value="all">All Courses</option>
             {activeCourses.map((course: any) => (
               <option key={course.id} value={course.id}>{course.name}</option>
@@ -279,7 +279,7 @@ function AnalyticsDashboardInner() {
       </div>
 
       {/* ─── KPI Cards ──────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+      <div className="gz-analysis-kpis">
         {[
           { label: 'Total Students', value: summary.totalUsers, color: '#0a84ff', series: null as string | null },
           { label: 'New Users', value: summary.newUsers, color: '#30d158', series: 'New Users' },

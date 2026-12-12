@@ -61,7 +61,7 @@ function toLandingUser(u: any): LandingUser {
 function goToLogin() {
   if (typeof window === 'undefined') return;
   const here = window.location.pathname + window.location.search + window.location.hash;
-  window.location.href = `/login?redirect=${encodeURIComponent(here)}`;
+  window.location.href = `/login?next=${encodeURIComponent(here)}`;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

@@ -325,9 +325,9 @@ export default function CourseDetailModern({
               <Link
                 ref={enrollRef}
                 to={checkoutPath}
-                className="mt-4 flex w-full items-center justify-center gap-1 rounded-lg bg-slate-950 text-white text-sm font-medium py-3 hover:bg-slate-800"
+                className="site-action mt-4 flex w-full items-center justify-center gap-1 rounded-lg bg-slate-950 text-white text-sm font-medium py-3 hover:bg-slate-800"
               >
-                Continue enrollment <ChevronRight className="w-4 h-4" />
+                Go to checkout <ChevronRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/contact"

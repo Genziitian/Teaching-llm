@@ -9,6 +9,7 @@ import { getCourseDisplayPalette, isGradient } from '@/lib/color-utils'
 import { Capacitor } from '@capacitor/core'
 import { useTheme } from '@/components/ThemeProvider'
 import HomeworkBanner from '@/components/courses/HomeworkBanner'
+import { useDashboardPreview } from '@/components/dashboard-v2/PreviewContext'
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
@@ -97,6 +98,7 @@ export default function MobileCourseDetail({
   course, topics, expandedTopics, toggleTopic, progressMap, updateProgress, role,
   setInfoModalCourse, setUpgradeModalCourse, setShowPurchaseModal, offering,
 }: Props) {
+  const preview = useDashboardPreview()
   const router = useRouter()
   const { resolvedTheme } = useTheme()
   const [tab, setTab] = useState<TabKey>('curriculum')
@@ -114,7 +116,8 @@ export default function MobileCourseDetail({
   const submittedFeedbacks = Array.isArray(submittedFeedbacksRaw) ? submittedFeedbacksRaw : []
   const hasFeedback = submittedFeedbacks.some((f: any) => f.courseId === course.id)
 
-  const rawColor = course.color || '#6366F1'
+  // In the V2 dashboard every course uses the shared cobalt accent instead of its own colour.
+  const rawColor = preview ? '#2546f5' : course.color || '#6366F1'
   const coursePalette = getCourseDisplayPalette(rawColor, resolvedTheme)
 
   const hasValidUpgradePrice = offering != null && (
@@ -287,7 +290,7 @@ export default function MobileCourseDetail({
       `}</style>
 
       {/* ──── HERO ──── */}
-      <div style={{
+      <div className="mcd-course-hero" style={{
         position: 'relative',
         padding: '20px 22px 24px',
         paddingTop: 'calc(20px + env(safe-area-inset-top, 0px))',

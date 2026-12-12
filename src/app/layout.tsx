@@ -88,24 +88,22 @@ const PLAY_SUNSET_SCRIPT = `
 `
 
 const SW_CLEANUP_SCRIPT = `
-(function(){
+(async function(){
   try {
+    var controlled = false;
+    var removed = [];
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(regs) {
-        for (var i = 0; i < regs.length; i++) {
-          regs[i].unregister().then(function(success) {
-            if (success) window.location.reload();
-          });
-        }
-      });
+      controlled = Boolean(navigator.serviceWorker.controller);
+      var registrations = await navigator.serviceWorker.getRegistrations();
+      removed = await Promise.all(registrations.map(function(registration) {
+        return registration.unregister();
+      }));
     }
     if ('caches' in window) {
-      caches.keys().then(function(keys) {
-        keys.forEach(function(key) {
-          caches.delete(key);
-        });
-      });
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function(key) { return caches.delete(key); }));
     }
+    if (controlled && removed.some(Boolean)) window.location.reload();
   } catch (e) {}
 })();
 `
@@ -144,6 +142,14 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: PLAY_SUNSET_SCRIPT }} />
+        {/* Brand fonts for the splash loader, GenZie and the v2 screens. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+        />
         {process.env.NODE_ENV === 'development' && (
           <script dangerouslySetInnerHTML={{ __html: SW_CLEANUP_SCRIPT }} />
         )}

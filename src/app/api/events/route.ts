@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const month = searchParams.get('month')
     const type = searchParams.get('type')
+    const upcomingClasses = type === 'class' && searchParams.get('upcoming') === '1'
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: Record<string, any> = {}
@@ -36,6 +37,10 @@ export async function GET(request: NextRequest) {
     }
 
     if (type) where.type = type
+    if (upcomingClasses) {
+      where.startTime = { ...where.startTime, gt: new Date() }
+      where.status = { not: 'CANCELLED' }
+    }
 
     // Role-based course filtering
     const accessibleCourseIds = await getAccessibleCourseIds(session.userId, session.role)
@@ -62,6 +67,7 @@ export async function GET(request: NextRequest) {
         instructor: { select: { id: true, name: true } },
       },
       orderBy: { startTime: 'asc' },
+      ...(upcomingClasses ? { take: 3 } : {}),
     })
 
     // FETCH MENTORSHIP BOOKINGS
@@ -79,7 +85,7 @@ export async function GET(request: NextRequest) {
       mentorshipWhere.userId = session.userId
     }
 
-    const mentorshipBookings = await prisma.mentorshipBooking.findMany({
+    const mentorshipBookings = upcomingClasses ? [] : await prisma.mentorshipBooking.findMany({
       where: mentorshipWhere,
       include: {
         user: { select: { name: true } },

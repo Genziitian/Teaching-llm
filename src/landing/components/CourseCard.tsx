@@ -1,11 +1,15 @@
 'use client';
+import CourseArtwork from '@/components/CourseArtwork';
+import { courseArtwork } from '@/lib/course-artwork';
 import { useState } from 'react';
-import { Check, Share2, Star } from 'lucide-react';
+import { Check, Share2 } from 'lucide-react';
 import { Link, useNavigate } from '@/landing/shims/router';
+import { getCheckoutPath } from '@/landing/utils/courseRouting';
 
 export type CourseCardData = {
   id: string;
   name: string;
+  thumbnail?: string | null;
   description?: string;
   subject?: string;
   price: number;
@@ -53,7 +57,7 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
   const shareCourse = async (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    const url = `${window.location.origin}/courses/${course.id}`;
+    const url = `${window.location.origin}/explore/courses/${course.id}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: course.name, text: `Check out ${course.name} on GenZ IITian`, url });
@@ -74,7 +78,8 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
   const displayPrice = course.discountPrice || course.price;
   const termInfo = course.term ? TERM_STYLE[course.term] : null;
   // "Category" is what the manager types in the course editor (stored in `subject`)
-  const category = course.subject?.trim();
+  const subject = course.subject?.trim();
+  const category = subject?.toLowerCase() === termInfo?.label.toLowerCase() ? undefined : subject;
   const chips: string[] = course.isBundle
     ? (course.bundleCourses || []).map(b => b.courseName).filter(Boolean)
     : [];
@@ -84,10 +89,11 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
   return (
     <div
       onClick={() => navigate(`/explore/courses/${course.id}`)}
-      className={`group relative bg-white border border-slate-200 rounded-2xl overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 hover:border-slate-300 transition-all duration-300 flex flex-col cursor-pointer ${
+      className={`site-course-card group relative bg-white border border-slate-200 rounded-2xl overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 hover:border-slate-300 transition-all duration-300 flex flex-col cursor-pointer ${
         course.isPinned ? 'ring-2 ring-blue-500/30' : ''
       } ${className}`}
     >
+      <CourseArtwork className="site-course-cover" src={courseArtwork({ ...course, academicTerm: course.term, bannerUrl: course.thumbnail })} />
       <div className="p-5 md:p-6 flex-grow flex flex-col">
         {/* Meta row: term + category on the left, small marketing tags on the right */}
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -160,14 +166,7 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
                 </div>
               )}
               <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Language: Hinglish</div>
-              <div className="flex items-center gap-1">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, idx) => (
-                    <Star key={idx} className="w-3.5 h-3.5 fill-current" />
-                  ))}
-                </div>
-                <span className="text-slate-500 font-semibold text-xs ml-0.5">(4.9)</span>
-              </div>
+
             </div>
 
             <div className="text-right shrink-0">
@@ -191,11 +190,11 @@ export default function CourseCard({ course, className = '' }: CourseCardProps) 
               Details
             </Link>
             <Link
-              to={`/checkout/${course.id}`}
+              to={getCheckoutPath(course)}
               onClick={(e) => e.stopPropagation()}
-              className="flex-1 py-3 bg-[#0b1120] text-white rounded-xl hover:bg-blue-600 transition-colors font-extrabold text-sm md:text-base active:scale-[0.98] flex items-center justify-center"
+              className="site-action flex-1 py-3 bg-[#0b1120] text-white rounded-xl hover:bg-blue-600 transition-colors font-extrabold text-sm md:text-base active:scale-[0.98] flex items-center justify-center"
             >
-              Enroll Now
+              Enroll
             </Link>
           </div>
         </div>

@@ -1,0 +1,283 @@
+/* Careers page. Builds on the home page frames (home-v3.module.css). Two-class selectors beat the landing preflight. */
+
+.cr {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- hero ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  padding: 7px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 2px var(--ink);
+  animation: cr-pulse 2s ease-in-out infinite;
+}
+.cr .h1.h1 { max-width: 15ch; }
+.hl {
+  padding: 0 0.08em;
+  border-radius: 0.14em;
+  background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 62% / 0% 84%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: cr-mark 0.9s 0.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.cr .head { text-align: center; margin-bottom: clamp(28px, 4vw, 44px); }
+.cr .head .h2 { margin-bottom: 10px; }
+
+/* ---------- roles ---------- */
+.roles { display: grid; gap: 14px; max-width: 1080px; margin: 0 auto; }
+.role {
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  overflow: hidden;
+  scroll-margin-top: 110px;
+  transition: transform 0.4s var(--spring), box-shadow 0.4s var(--spring);
+}
+.role:not(.roleOpen):hover { transform: translateY(-4px); box-shadow: 0 8px 0 var(--ink); }
+.roleOpen { box-shadow: 0 8px 0 var(--ink); }
+.cr .roleHead {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  padding: 24px 26px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  transition: transform 0.4s var(--spring);
+}
+.role:hover .roleIcon { transform: rotate(-8deg); }
+.ri0 { background: var(--lime); }
+.ri1 { background: #dfe5ff; }
+.ri2 { background: #ffd9cf; }
+.roleMain { min-width: 0; }
+.cr .roleMain h3 { margin: 2px 0 6px; font: 700 clamp(22px, 2.2vw, 28px) / 1.15 var(--serif); letter-spacing: -0.01em; }
+.roleMain p { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.tags .comp { background: var(--lime); }
+.roleToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.roleToggle svg { transition: transform 0.3s var(--spring); }
+.role:hover .roleToggle { background: var(--ink); color: #fff; }
+.roleOpen .roleToggle { background: var(--ink); color: #fff; }
+.roleOpen .roleToggle svg { transform: rotate(180deg); }
+
+.brief {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: clamp(24px, 4vw, 48px);
+  padding: 28px 26px 30px;
+  border-top: 2px dashed #d6d5cc;
+  background: var(--paper);
+  animation: cr-open 0.4s ease both;
+}
+.briefBody { max-width: 64ch; }
+.lede { margin: 0; font-size: 16.5px; line-height: 1.6; }
+.para { margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.cr .h4 {
+  margin: 26px 0 0;
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cobalt);
+}
+.cr .bullets { display: grid; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+.bullets li { display: flex; gap: 10px; font-size: 15px; line-height: 1.55; }
+.dot { flex: none; width: 7px; height: 7px; margin-top: 8px; border-radius: 2px; background: var(--ink); }
+.tick { flex: none; margin-top: 3px; padding: 2px; border-radius: 50%; background: var(--lime); box-sizing: content-box; }
+.cr .inlineLink { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: var(--cobalt); }
+
+.glance {
+  align-self: start;
+  position: sticky;
+  top: 110px;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.glanceLabel { font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.fact { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px dashed #dddbd0; }
+.fact svg { flex: none; margin-top: 2px; color: var(--cobalt); }
+.fact span { display: block; font: 600 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.fact b { font-size: 14px; font-weight: 600; }
+.cr .apply { margin-top: 16px; justify-content: center; }
+.cr .glanceLink { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.cr .glanceLink:hover { color: var(--ink); }
+
+.empty { display: grid; justify-items: center; gap: 6px; padding: 40px 20px; border: 2px dashed var(--ink); border-radius: 24px; text-align: center; }
+.empty b { font: 700 20px var(--serif); }
+.empty p { margin: 0; color: var(--muted); }
+
+/* ---------- why ---------- */
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cr .whyCard { padding: 24px; box-shadow: 0 4px 0 var(--ink); }
+.cr .whyCard b { font-size: 21px; margin-top: 14px; }
+
+/* ---------- process ---------- */
+.cr .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; padding: 26px 0 0; list-style: none; }
+.cr .steps::before {
+  content: '';
+  position: absolute;
+  top: 48px;
+  left: 8%;
+  right: 8%;
+  border-top: 2.5px dashed var(--ink);
+}
+.steps li {
+  position: relative;
+  padding: 48px 20px 22px;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.4s var(--spring), box-shadow 0.4s var(--spring);
+}
+.steps li:hover { transform: translateY(-6px); box-shadow: 0 10px 0 var(--ink); }
+.stepNum {
+  position: absolute;
+  top: -24px;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+  font: 700 20px var(--serif);
+  box-shadow: 0 0 0 6px var(--paper);
+}
+.steps li:nth-child(even) .stepNum { background: var(--cobalt); color: #fff; }
+.steps li:last-child .stepNum { background: var(--ink); color: var(--lime); }
+.cr .steps h3 { margin: 0 0 6px; font: 700 21px var(--serif); }
+.steps p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- voices ---------- */
+.voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.voice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  transform: rotate(var(--tilt));
+  transition: transform 0.4s var(--spring), box-shadow 0.4s var(--spring);
+}
+.voice:nth-child(2) { background: #eef1ff; }
+.voice:hover { transform: rotate(0deg) translateY(-5px); box-shadow: 0 9px 0 var(--ink); }
+.voice blockquote { margin: 0 0 22px; font: 600 17px / 1.5 var(--serif); }
+.voice figcaption { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px dashed #d6d5cc; }
+.av {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lime);
+  font: 700 16px var(--serif);
+}
+.voice b { display: block; font-size: 14.5px; }
+.voice small { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- track + verify ---------- */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: clamp(12px, 2vw, 24px); }
+.duoCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(24px, 3vw, 36px);
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.duoDark { background: var(--ink); color: #fff; box-shadow: 0 5px 0 var(--lime), 0 5px 0 2px var(--ink); }
+.cr .duoCard h3 { margin: 0; font: 700 clamp(26px, 2.6vw, 34px) / 1.1 var(--serif); }
+.duoCard p { flex: 1; margin: 0 0 12px; font-size: 15.5px; line-height: 1.55; color: var(--muted); }
+.duoDark p { color: rgba(255, 255, 255, 0.7); }
+.duoMascot { animation: cr-bob 5s ease-in-out infinite; }
+.duoIcon { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 18px; background: var(--lime); }
+.duoCard .kicker { margin: 0; }
+
+@keyframes cr-pulse { 50% { transform: scale(1.35); } }
+@keyframes cr-mark { to { background-size: 100% 84%; } }
+@keyframes cr-open { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes cr-bob { 50% { translate: 0 -6px; } }
+
+@media (max-width: 1000px) {
+  .brief { grid-template-columns: 1fr; }
+  .glance { position: static; }
+  .why,
+  .voices { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+  .cr .steps { grid-template-columns: 1fr 1fr; row-gap: 40px; }
+  .cr .steps::before { display: none; }
+}
+@media (max-width: 680px) {
+  .cr .roleHead { grid-template-columns: 1fr; padding: 20px 18px; gap: 12px; }
+  .roleIcon { width: 52px; height: 52px; border-radius: 16px; }
+  .roleToggle { justify-content: center; }
+  .brief { padding: 22px 18px; }
+  .cr .steps { grid-template-columns: 1fr; }
+  .duo { grid-template-columns: 1fr; }
+  .badge { font-size: 10px; letter-spacing: 0.05em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr *,
+  .cr *::before { animation: none !important; transition: none !important; }
+  .hl { background-size: 100% 84%; }
+}

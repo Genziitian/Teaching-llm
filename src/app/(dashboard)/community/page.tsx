@@ -16,6 +16,9 @@ import StaffRoleBadge, { getStaffRoleLabel } from '@/components/StaffRoleBadge'
 import { Sparkles, UserRound } from 'lucide-react'
 import { useLoadingFact } from '@/hooks/useLoadingFact'
 import LoadingFactCard from '@/components/ui/LoadingFactCard'
+import { useDashboardPreview } from '@/components/dashboard-v2/PreviewContext'
+import styles from './community-v2.module.css'
+import GenZie from '@/components/dashboard-v2/GenZie'
 
 interface ClassItem {
   id: string
@@ -138,6 +141,7 @@ function stripAnnouncementMeta(content: string) {
 
 export default function CommunityPage() {
   const router = useRouter()
+  const preview = useDashboardPreview()
   const { confirm, confirmDialog } = useConfirmDialog()
   const [classes, setClasses] = useState<ClassItem[]>([])
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null)
@@ -263,6 +267,20 @@ export default function CommunityPage() {
   const [editingMessage, setEditingMessage] = useState<CommMsg | null>(null)
   const [editContent, setEditContent] = useState('')
   const [guidelinesOpen, setGuidelinesOpen] = useState(false)
+  const guidelinesCloseRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!guidelinesOpen) return
+    const trigger = document.activeElement
+    guidelinesCloseRef.current?.focus()
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setGuidelinesOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+    }
+  }, [guidelinesOpen])
   const [rulesOpen, setRulesOpen] = useState(false)
   const [sidebarTab, setSidebarTab] = useState<'general' | 'announcements'>('general')
   const imageInputRef = useRef<HTMLInputElement>(null)
@@ -1668,7 +1686,7 @@ export default function CommunityPage() {
 
 
   return (
-    <div className="page-container fade-in apple-ui" style={isMobile ? { display: 'flex', flexDirection: 'column', gap: '0px', padding: '12px', position: 'relative', boxSizing: 'border-box', overflowX: 'hidden' } : { display: 'flex', gap: '20px', height: 'calc(100vh - 152px)', overflow: 'hidden', position: 'relative' }}>
+    <div className={`page-container fade-in ${preview ? styles.preview : 'apple-ui'}`} style={isMobile ? { display: 'flex', flexDirection: 'column', gap: '0px', padding: '12px', position: 'relative', boxSizing: 'border-box', overflowX: 'hidden' } : { display: 'flex', gap: '20px', height: 'calc(100vh - 152px)', overflow: 'hidden', position: 'relative' }}>
       <style>{`
         .msg-row:hover .msg-actions { opacity: 1 !important; }
         @keyframes communityMessageActionsIn {
@@ -1837,10 +1855,11 @@ export default function CommunityPage() {
       ) : null}
 
       {/* Left: Class list */}
-      <div style={{ width: isMobile ? '100%' : '230px', flexShrink: 0, display: (isMobile && (selectedClass || isMobileGeneralOpen)) ? 'none' : 'flex', flexDirection: 'column', gap: isMobile ? '10px' : '8px', overflowY: 'auto', overflowX: 'hidden', padding: isMobile ? '4px 4px 16px' : '0' }}>
+      <div className={styles.channels} style={{ width: isMobile ? '100%' : '230px', flexShrink: 0, display: (isMobile && (selectedClass || isMobileGeneralOpen)) ? 'none' : 'flex', flexDirection: 'column', gap: isMobile ? '10px' : '8px', overflowY: 'auto', overflowX: 'hidden', padding: isMobile ? '4px 4px 16px' : '0' }}>
+        {preview && !isMobile && <h1 className={styles.sidebarTitle}>Community</h1>}
         {isMobile && (
           /* Premium Neumorphic Page Header */
-          <div style={{
+          <div className={styles.mobileHeading} style={{
             display: 'flex',
             alignItems: 'center',
             gap: '16px',
@@ -1888,7 +1907,7 @@ export default function CommunityPage() {
                 margin: 0,
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
-                fontFamily: "'Outfit', 'Nunito', sans-serif"
+                fontFamily: preview ? "'Fraunces', Georgia, serif" : "'Outfit', 'Nunito', sans-serif"
               }}>
                 Community
               </h1>
@@ -1910,6 +1929,7 @@ export default function CommunityPage() {
         {isMobile ? (
           <>
             <section
+              className={styles.mobileDiscussion}
               style={{
                 margin: '10px 2px 14px',
                 padding: '16px',
@@ -1930,7 +1950,7 @@ export default function CommunityPage() {
                       fontSize: '19px',
                       fontWeight: 600,
                       lineHeight: 1.15,
-                      fontFamily: "'Outfit', 'Nunito', sans-serif",
+                      fontFamily: preview ? "'Fraunces', Georgia, serif" : "'Outfit', 'Nunito', sans-serif",
                     }}>
                       General Discussion
                     </h2>
@@ -1960,7 +1980,7 @@ export default function CommunityPage() {
                     </svg>
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div className={styles.mobileDiscussionActions} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   <button
                     onClick={() => openGeneralDiscussion(true)}
                     style={{
@@ -2015,7 +2035,7 @@ export default function CommunityPage() {
                   fontFamily: "'Outfit', sans-serif",
                 }}
               >
-                MY COURSES
+                Course group chats
               </div>
               <button
                 onClick={() => router.push('/courses')}
@@ -2056,6 +2076,7 @@ export default function CommunityPage() {
               courseClasses.map((cls) => (
                 <div
                   key={cls.id}
+                  className={styles.mobileChannel}
                   onTouchStart={() => handleTouchStart(cls)}
                   onTouchEnd={handleTouchEnd}
                   onMouseDown={() => handleTouchStart(cls)}
@@ -2329,7 +2350,7 @@ export default function CommunityPage() {
 
             <div className="community-courses-panel">
               <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', padding: '0 6px' }}>
-                Your course chats
+                Course group chats
               </div>
               {shouldShowCourseSkeletons ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -2450,15 +2471,14 @@ export default function CommunityPage() {
           </>
         )}
 
-        {/* Direct Messages section — hidden for students with zero DMs, and hidden entirely on mobile views */}
-        {!isMobile && (shouldShowDirectSkeletons || userRole === 'MANAGER' || directChatClasses.length > 0) && (
-          <>
+        <section className="community-personal-chats" aria-label="Personal chats">
             <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '12px 0 4px', padding: '0 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Direct Messages</span>
+              <span>Personal chats</span>
               {userRole === 'MANAGER' && (
                 <button
                   onClick={() => setShowNewDMModal(true)}
                   title="New Direct Chat"
+                  aria-label="New direct chat"
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary)', display: 'flex', alignItems: 'center', padding: '2px' }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2515,8 +2535,7 @@ export default function CommunityPage() {
                 {userRole === 'MANAGER' ? 'No active DMs — click + to start one' : 'No direct messages yet'}
               </div>
             )}
-          </>
-        )}
+        </section>
 
         {/* System Rules & Limits Button for Manager */}
         {userRole === 'MANAGER' && (
@@ -2553,7 +2572,7 @@ export default function CommunityPage() {
       </div>
 
       {/* Right: Chat area */}
-      <div style={{ 
+      <div className={styles.panel} style={{
         flex: 1, 
         borderRadius: isMobile ? '0' : '24px', 
         ...(isMobile ? {} : neu), 
@@ -2566,7 +2585,7 @@ export default function CommunityPage() {
         {!selectedClass && sidebarTab === 'general' ? (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             {/* Header */}
-            <div style={{ padding: isMobile ? '12px 14px' : '16px 22px', borderBottom: '1.5px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <div className={styles.threadHeader} style={{ padding: isMobile ? '12px 14px' : '16px 22px', borderBottom: '1.5px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 {isMobileGeneralOpen && (
                   <button
@@ -2585,17 +2604,18 @@ export default function CommunityPage() {
                     </svg>
                   </button>
                 )}
-                <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'var(--primary-light)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className={styles.threadIcon} style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'var(--primary-light)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                   </svg>
                 </div>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text-primary)' }}>General Discussion</div>
+                  <h2 className={styles.threadTitle} style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text-primary)' }}>General Discussion</h2>
                 </div>
               </div>
               {/* Guidelines Button */}
               <button
+                className={styles.guidelinesButton}
                 onClick={() => setGuidelinesOpen(true)}
                 style={{
                   padding: '6px 12px', borderRadius: '10px', background: 'none', border: '1.5px solid var(--border)',
@@ -2614,12 +2634,12 @@ export default function CommunityPage() {
             </div>
 
             {/* Feed Wall */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', background: 'var(--surface-2)' }}>
+            <div className={styles.feed} style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px', background: 'var(--surface-2)' }}>
               {/* Composer Card */}
               {shouldShowCourseSkeletons ? (
                 <ComposerSkeleton />
               ) : (isMobile || isCapacitor || courseClasses.length > 0) && (
-                <div style={{
+                <div className={styles.composer} style={{
                   background: 'var(--surface)', borderRadius: '14px', padding: '18px',
                   boxShadow: '0 4px 20px rgba(0,0,0,0.02)', border: '1px solid var(--border)',
                   display: 'flex', flexDirection: 'column', gap: '12px'
@@ -2636,6 +2656,7 @@ export default function CommunityPage() {
                     <div style={{ flex: 1, position: 'relative' }}>
                       <textarea
                         ref={generalComposerRef}
+                        aria-label="Write a discussion post"
                         value={input}
                         onChange={(e) => setInput(e.target.value.slice(0, 500))}
                         placeholder="What's happening in your class? Ask a question or share updates..."
@@ -2918,6 +2939,7 @@ export default function CommunityPage() {
                           setUploadingImage(false);
                         }
                       }}
+                      className={styles.postBtn}
                       disabled={uploadingImage || (!input.trim() && !pendingImage)}
                       style={{
                         padding: '8px 16px', borderRadius: '50px', background: 'var(--primary)',
@@ -2933,10 +2955,11 @@ export default function CommunityPage() {
               )}
 
               {/* Sorting Filter Row */}
-              <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+              <div className={styles.feedFilters} role="group" aria-label="Filter discussion posts" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                 {(['recent', 'popular', 'unanswered'] as const).map((filter) => (
                   <button
                     key={filter}
+                    aria-pressed={generalFeedFilter === filter}
                     onClick={() => setGeneralFeedFilter(filter)}
                     style={{
                       padding: '6px 14px', borderRadius: '50px', border: 'none', cursor: 'pointer',
@@ -2992,9 +3015,19 @@ export default function CommunityPage() {
                   return a.isPinned ? -1 : 1;
                 });
 
+                if (sortedPosts.length === 0 && preview) {
+                  return (
+                    <div className={`${styles.empty} ${styles.emptyV2}`}>
+                      <GenZie size={84} mood="sleepy" />
+                      <h3>{generalFeedFilter === 'unanswered' ? 'Every question has an answer' : 'No posts yet'}</h3>
+                      <p>Be the first to ask a doubt or share an update with your batch.</p>
+                    </div>
+                  );
+                }
+
                 if (sortedPosts.length === 0) {
                   return (
-                    <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
+                    <div className={styles.empty} style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
                       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-muted)' }}>
                           <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
@@ -3024,7 +3057,7 @@ export default function CommunityPage() {
                       const isHighlighted = Array.isArray((reactionsObj as any).__highlight);
 
                       return (
-                        <div key={post.id} style={{
+                        <div key={post.id} className={styles.post} style={{
                           background: isHighlighted ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.10), var(--surface) 46%)' : 'var(--surface)',
                           borderRadius: '14px',
                           padding: '18px',
@@ -3791,10 +3824,11 @@ export default function CommunityPage() {
                 </div>
               </div>
             ) : (
-              <div style={{ padding: isMobile ? '12px 14px' : '16px 22px', borderBottom: '1.5px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '12px', flexWrap: 'wrap', flexShrink: 0 }}>
+              <div className={styles.threadHeader} style={{ padding: isMobile ? '12px 14px' : '16px 22px', borderBottom: '1.5px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '12px', flexWrap: 'wrap', flexShrink: 0 }}>
                 {isMobile && (
                   <button
                     onClick={() => setSelectedClass(null)}
+                    aria-label="Back to communities"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -3824,18 +3858,20 @@ export default function CommunityPage() {
                     style={{ border: '2px solid var(--primary-light)' }}
                   />
                 ) : (
-                  <CourseIconBadge
-                    type={selectedClass.courseIconType || selectedClass.icon}
-                    size={isMobile ? 36 : 40}
-                    iconSize={isMobile ? 18 : 20}
-                    radius={12}
-                  />
+                  <span className={styles.groupIcon}>
+                    <CourseIconBadge
+                      type={selectedClass.courseIconType || selectedClass.icon}
+                      size={isMobile ? 36 : 40}
+                      iconSize={isMobile ? 18 : 20}
+                      radius={12}
+                    />
+                  </span>
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: isMobile ? '15px' : '16px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
+                    <h2 className={styles.threadTitle} style={{ fontWeight: 600, fontSize: isMobile ? '15px' : '16px', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>
                       {isDM(selectedClass) ? selectedClass.name.replace('Chat with ', '') : selectedClass.name}
-                    </div>
+                    </h2>
                     {isDM(selectedClass) && <StaffRoleBadge role={selectedClass.role} />}
                     {!isDM(selectedClass) && isCommunityModerator && selectedClass.isExpired && (
                       <span style={{ padding: '3px 8px', borderRadius: '999px', background: 'color-mix(in srgb, #64748b 16%, var(--surface-2) 84%)', border: '1px solid color-mix(in srgb, #64748b 36%, var(--border) 64%)', color: '#64748b', fontSize: '10px', fontWeight: 600, letterSpacing: '0.06em' }}>
@@ -3864,6 +3900,7 @@ export default function CommunityPage() {
                   {/* Guidelines Button */}
                   {!isMobile && !isCapacitor && !isDM(selectedClass) && (
                     <button
+                      className={styles.guidelinesButton}
                       onClick={() => setGuidelinesOpen(true)}
                       style={{
                         display: 'flex', alignItems: 'center', gap: '6px',
@@ -4281,7 +4318,7 @@ export default function CommunityPage() {
                             isMe={isMe}
                             disabled={msg.id.startsWith('temp-')}
                           >
-                            <div className="chat-msg-bubble" style={{
+                            <div className={`chat-msg-bubble ${isMe ? styles.ownBubble : ''}`} style={{
                               padding: msg.imageUrl ? '5px' : '7px 12px 6px 12px',
                               borderRadius: isMe ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                               // Theme tokens: own = ink, others = panel; staff / GenZie get a faint tint.
@@ -4869,6 +4906,7 @@ export default function CommunityPage() {
                           }
                         }}
                         placeholder="Write a message…"
+                        aria-label="Write a message"
                         disabled={(!editingMessage && !isDM(selectedClass) && selectedClass.isCommunityActive === false && userRole !== 'MANAGER') || uploadingImage}
                         rows={1}
                         style={{
@@ -4957,6 +4995,7 @@ export default function CommunityPage() {
                       )}
                     </div>
                     <button
+                      className={styles.send}
                       onClick={editingMessage ? () => editMessage(editingMessage.id, editContent) : sendMessage}
                       disabled={
                         editingMessage
@@ -4999,13 +5038,13 @@ export default function CommunityPage() {
 
       {guidelinesOpen && (
         <div className="modal-overlay" onClick={() => setGuidelinesOpen(false)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
-          <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px', width: '90%', maxHeight: '85vh', overflowY: 'auto', borderRadius: '14px', padding: '24px', background: 'var(--sidebar-bg)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}>
+          <div className={`modal ${styles.guidelines}`} role="dialog" aria-modal="true" aria-labelledby="community-guidelines-title" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px', width: '90%', maxHeight: '85vh', overflowY: 'auto', borderRadius: '14px', padding: '24px', background: 'var(--sidebar-bg)', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '20px' }}>📜</span>
-                <h3 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>Community Guidelines</h3>
+                <h3 id="community-guidelines-title" style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>Community Guidelines</h3>
               </div>
-              <button onClick={() => setGuidelinesOpen(false)} style={{ color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}>
+              <button ref={guidelinesCloseRef} aria-label="Close guidelines" onClick={() => setGuidelinesOpen(false)} style={{ color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>

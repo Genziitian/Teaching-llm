@@ -18,7 +18,7 @@ export default function DashboardLoading() {
           right: 0,
           height: '3px',
           zIndex: 99999,
-          background: 'linear-gradient(90deg, var(--gz-ink, #171717), transparent 50%, var(--gz-ink, #171717))',
+          background: 'linear-gradient(90deg, #2546f5, #c6f432 50%, #2546f5)',
           backgroundSize: '200% 100%',
           animation: 'routeTransitionProgress 1.4s ease-in-out infinite',
           

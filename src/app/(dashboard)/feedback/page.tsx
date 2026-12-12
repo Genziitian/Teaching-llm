@@ -175,7 +175,7 @@ function StudentFeedbackView({ userId }: { userId: string }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="gz-feedback-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* App / Website Feedback Card */}
         <div
           style={{
@@ -239,6 +239,7 @@ function StudentFeedbackView({ userId }: { userId: string }) {
                 comment: platformFeedbackObj?.comment || '',
               })
             }}
+            className="gz-feedback-btn"
             style={{
               background: '#0a0a0a',
               color: 'white',
@@ -345,6 +346,7 @@ function StudentFeedbackView({ userId }: { userId: string }) {
               {!submitted && (
                 <button
                   onClick={() => setSelectedCourse(course)}
+                  className="gz-feedback-btn"
                   style={{
                     background: '#0a0a0a',
                     color: 'white',

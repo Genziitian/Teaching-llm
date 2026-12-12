@@ -1,0 +1,251 @@
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px 0 0 22px;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: -16px 0 55px #0e0e1030;
+}
+
+.drawer[open] {
+  animation: slide-in 160ms ease-out;
+}
+
+.drawer::backdrop {
+  background: #15151f55;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: 0; }
+}
+
+.body {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 22px 22px 6px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--well);
+  color: var(--ink-3);
+}
+
+.close:hover {
+  background: var(--well-2);
+}
+
+/* Filter chips: ink pill for the active filter, as elsewhere in V2. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 22px 4px;
+}
+
+.filters button {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.filters button:hover {
+  color: var(--fg);
+}
+
+.filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px;
+}
+
+.list {
+  display: grid;
+  gap: 6px;
+}
+
+.item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--well);
+}
+
+.item[data-unread='true'] {
+  background: var(--well);
+}
+
+.item[data-unread='true']:hover,
+.item[data-unread='true']:focus-visible {
+  background: var(--well-2);
+}
+
+.text strong {
+  font-weight: 500;
+}
+
+.icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.icon[data-tone='cobalt'] { background: var(--cobalt); color: #fff; }
+.icon[data-tone='lime'] { background: var(--lime); color: var(--lime-ink); }
+.icon[data-tone='ink'] { background: var(--ink); color: #fff; }
+.icon[data-tone='well'] { background: var(--card); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--well-2); }
+
+.text {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.text span,
+.text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.unread {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--cobalt);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 58px 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--well);
+  color: var(--faint);
+}
+
+.error {
+  padding: 10px 12px;
+  color: #a82937;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 24px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--well-2);
+}
+
+.footer :is(button, a),
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--cobalt);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.footer .markRead {
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.more {
+  display: flex;
+  margin: 10px auto 0;
+}
+
+@media (max-width: 440px) {
+  .drawer { border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] { animation: none; }
+}

@@ -1,9 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { usePathname } from 'next/navigation'
+import { Phone, PhoneIncoming, PhoneOff, UserRound } from 'lucide-react'
 import { playTone } from '@/lib/call-tones'
 import ManagerUserModal from '@/components/ManagerUserModal'
 import { RING_SECONDS, isSupportOpen } from '@/lib/support-limits'
+import styles from './incoming-calls.module.css'
 
 // shortcut: STUN only, no TURN server — calls between two strict/symmetric NATs (some mobile carriers) won't connect; add a TURN server (e.g. coturn / Twilio NTS) to ICE_SERVERS if that shows up.
 const ICE_SERVERS: RTCIceServer[] = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }]
@@ -359,29 +363,29 @@ const CALL_CSS = `
 @keyframes ccRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.85);opacity:0}}
 @keyframes ccWiggle{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}50%{transform:rotate(-8deg)}}
 @keyframes ccBlink{0%,100%{opacity:1}50%{opacity:.35}}
-.cc-card{animation:ccIn .28s cubic-bezier(.2,.8,.2,1) both}
-.cc-eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gz-ink-3,#6b6b68);margin-bottom:16px}
-.cc-avatar{position:relative;width:88px;height:88px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:34px;font-weight:600;background:color-mix(in srgb,var(--gz-ink,#171717) 9%,var(--gz-panel,#fff));color:var(--gz-ink,#171717)}
-.cc-avatar.pulse::before,.cc-avatar.pulse::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--gz-ink-3,#6b6b68);animation:ccRing 2.2s ease-out infinite}
-.cc-avatar.pulse::after{animation-delay:1.1s}
-.cc-name{font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.cc-status{margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--gz-ink-3,#6b6b68);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px}
-.cc-dot{width:8px;height:8px;border-radius:50%;background:#10b981;animation:ccBlink 2s ease-in-out infinite}
-.cc-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:22px}
-.cc-stack{display:flex;flex-direction:column;gap:8px;width:100%}
-.cc-ctl{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--gz-ink-3,#6b6b68);min-width:56px}
-.cc-round{width:54px;height:54px;border-radius:50%;border:1px solid var(--gz-line,#e7e7e3);background:var(--gz-panel,#fff);color:var(--gz-ink,#171717);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .15s,box-shadow .15s}
-.cc-round:hover{background:color-mix(in srgb,var(--gz-ink,#171717) 8%,var(--gz-panel,#fff))}
-.cc-round:active{transform:scale(.9)}
-.cc-round:focus-visible{outline:2px solid var(--gz-ink,#171717);outline-offset:3px}
-.cc-round.on{background:var(--gz-ink,#171717);color:var(--gz-panel,#fff);border-color:transparent}
-.cc-round.danger,.cc-round.success{border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.cc-round.danger{background:#ef4444}
-.cc-round.danger:hover{background:#dc2626}
-.cc-round.success{background:#10b981}
-.cc-round.success:hover{background:#059669}
-.cc-round.success svg{animation:ccWiggle 1.8s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.cc-card,.cc-dot,.cc-avatar::before,.cc-avatar::after,.cc-round.success svg{animation:none!important}}
+.support-call-card{animation:ccIn .28s cubic-bezier(.2,.8,.2,1) both}
+.support-call-eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gz-ink-3,#6b6b68);margin-bottom:16px}
+.support-call-avatar{position:relative;width:88px;height:88px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:34px;font-weight:600;background:color-mix(in srgb,var(--gz-ink,#171717) 9%,var(--gz-panel,#fff));color:var(--gz-ink,#171717)}
+.support-call-avatar.pulse::before,.support-call-avatar.pulse::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--gz-ink-3,#6b6b68);animation:ccRing 2.2s ease-out infinite}
+.support-call-avatar.pulse::after{animation-delay:1.1s}
+.support-call-name{font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.support-call-status{margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--gz-ink-3,#6b6b68);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px}
+.support-call-dot{width:8px;height:8px;border-radius:50%;background:#10b981;animation:ccBlink 2s ease-in-out infinite}
+.support-call-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:22px}
+.support-call-stack{display:flex;flex-direction:column;gap:8px;width:100%}
+.support-call-ctl{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:var(--gz-ink-3,#6b6b68);min-width:56px}
+.support-call-round{width:54px;height:54px;border-radius:50%;border:1px solid var(--gz-line,#e7e7e3);background:var(--gz-panel,#fff);color:var(--gz-ink,#171717);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .15s,box-shadow .15s}
+.support-call-round:hover{background:color-mix(in srgb,var(--gz-ink,#171717) 8%,var(--gz-panel,#fff))}
+.support-call-round:active{transform:scale(.9)}
+.support-call-round:focus-visible{outline:2px solid var(--gz-ink,#171717);outline-offset:3px}
+.support-call-round.on{background:var(--gz-ink,#171717);color:var(--gz-panel,#fff);border-color:transparent}
+.support-call-round.danger,.support-call-round.success{border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.support-call-round.danger{background:#ef4444}
+.support-call-round.danger:hover{background:#dc2626}
+.support-call-round.success{background:#10b981}
+.support-call-round.success:hover{background:#059669}
+.support-call-round.success svg{animation:ccWiggle 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.support-call-card,.support-call-dot,.support-call-avatar::before,.support-call-avatar::after,.support-call-round.success svg{animation:none!important}}
 `
 
 const ICONS: Record<string, React.ReactNode> = {
@@ -403,26 +407,26 @@ function Ico({ n }: { n: string }) {
 /** Round icon button with its label underneath (like a phone's call screen). */
 function RoundBtn({ icon, label, onClick, tone, on, pressed }: { icon: string; label: string; onClick: () => void; tone?: 'danger' | 'success'; on?: boolean; pressed?: boolean }) {
   return (
-    <div className="cc-ctl">
-      <button type="button" className={`cc-round${tone ? ` ${tone}` : ''}${on ? ' on' : ''}`} onClick={onClick} aria-label={label} aria-pressed={pressed}><Ico n={icon} /></button>
+    <div className="support-call-ctl">
+      <button type="button" className={`support-call-round${tone ? ` ${tone}` : ''}${on ? ' on' : ''}`} onClick={onClick} aria-label={label} aria-pressed={pressed}><Ico n={icon} /></button>
       <span aria-hidden="true">{label}</span>
     </div>
   )
 }
 
 function CallAvatar({ name, pulse }: { name: string; pulse?: boolean }) {
-  return <div className={`cc-avatar${pulse ? ' pulse' : ''}`} aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</div>
+  return <div className={`support-call-avatar${pulse ? ' pulse' : ''}`} aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</div>
 }
 
 /** The ringing-in card for managers (student calling support) and students (support calling). */
 function IncomingCall({ name, role, more, showInfo, onDecline, onAnswer, onInfo }: { name: string; role: 'STUDENT' | 'MANAGER'; more: number; showInfo: boolean; onDecline: () => void; onAnswer: () => void; onInfo: () => void }) {
   return (
-    <div className="cc-card" style={overlayStyle} role="alertdialog" aria-modal="true" aria-label="Incoming call">
-      <div className="cc-eyebrow">Incoming call</div>
+    <div className="support-call-card" style={overlayStyle} role="alertdialog" aria-modal="true" aria-label="Incoming call">
+      <div className="support-call-eyebrow">Incoming call</div>
       <CallAvatar name={name} pulse />
-      <div className="cc-name">{name}</div>
-      <div className="cc-status">{more > 0 ? `+${more} more waiting` : role === 'MANAGER' ? 'Calling support' : 'Calling you'}</div>
-      <div className="cc-actions">
+      <div className="support-call-name">{name}</div>
+      <div className="support-call-status">{more > 0 ? `+${more} more waiting` : role === 'MANAGER' ? 'Calling support' : 'Calling you'}</div>
+      <div className="support-call-actions">
         <RoundBtn icon="hangup" label="Decline" tone="danger" onClick={onDecline} />
         {role === 'MANAGER' && showInfo && <RoundBtn icon="user" label="Info" onClick={onInfo} />}
         <RoundBtn icon="phone" label="Answer" tone="success" onClick={onAnswer} />
@@ -469,7 +473,7 @@ function CallOverlay({ call, onViewStudent, docked = false }: { call: ReturnType
   const name = call.missed === 'missed' ? 'Nobody picked up' : call.missed === 'closed' ? 'Back at 10 AM' : call.title
   return (
     <CallLayer docked={docked}>
-    <div className="cc-card" style={{ ...overlayStyle, width: showGrid ? 'min(760px, calc(100vw - 32px))' : overlayStyle.width }} role="dialog" aria-modal="true" aria-label="Support call" aria-live="polite">
+    <div className="support-call-card" style={{ ...overlayStyle, width: showGrid ? 'min(760px, calc(100vw - 32px))' : overlayStyle.width }} role="dialog" aria-modal="true" aria-label="Support call" aria-live="polite">
       {call.peers.map(p => <MediaEl key={p.id} stream={p.stream} kind="audio" />)}
       {call.cameraAsked && call.video !== 'camera' && call.state !== 'ended' && (
         <div role="alertdialog" aria-label="Camera requested" style={{ position: 'absolute', inset: 0, zIndex: 1, background: 'rgba(0,0,0,.78)', backdropFilter: 'blur(6px)', borderRadius: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
@@ -478,19 +482,19 @@ function CallOverlay({ call, onViewStudent, docked = false }: { call: ReturnType
           <button className="gz-btn" style={{ background: '#10b981', color: '#fff', borderColor: '#10b981' }} onClick={call.toggleCamera}>Turn on camera</button>
         </div>
       )}
-      <div className="cc-eyebrow">{heading}</div>
+      <div className="support-call-eyebrow">{heading}</div>
       {!showGrid && <CallAvatar name={name} pulse={call.state === 'ringing' || call.state === 'connecting'} />}
-      <div className="cc-name">{name}</div>
-      <div className="cc-status">{call.state === 'active' && <span className="cc-dot" aria-hidden="true" />}{label}</div>
+      <div className="support-call-name">{name}</div>
+      <div className="support-call-status">{call.state === 'active' && <span className="support-call-dot" aria-hidden="true" />}{label}</div>
       {showGrid && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginTop: 14, maxHeight: '55vh', overflowY: 'auto' }}>
           {call.peers.map(p => <Tile key={p.id} name={p.name} stream={p.stream} on={p.video !== 'off'} />)}
           <Tile name="You" stream={call.localVideo} on={call.video !== 'off'} mirrored={call.video === 'camera'} />
         </div>
       )}
-      <div className="cc-actions">
+      <div className="support-call-actions">
         {!live ? (
-          <div className="cc-stack">
+          <div className="support-call-stack">
             {call.missed ? (
               <>
                 {/* GenZie owns both flows: the call-back picker and the message that becomes a ticket */}
@@ -669,12 +673,20 @@ export function CallHistoryList({ rows, onOpen }: { rows: CallRow[]; onOpen?: (r
  * as a fallback (the SSE stream lives in one server process).
  */
 export function SupportCallListener({ role }: { role: 'STUDENT' | 'MANAGER' }) {
+  const pathname = usePathname()
   const call = useSupportCall()
   const [ringing, setRinging] = useState<CallRow[]>([])
   const [profileId, setProfileId] = useState<string | null>(null) // manager: full student details
+  const [queue, setQueue] = useState<HTMLElement | null>(null)
   const declined = useRef(new Set<string>()) // calls I turned down; they may still ring for other managers
   const busy = call.state !== 'idle' && call.state !== 'ended'
   const incomingType = role === 'MANAGER' ? 'CALL' : 'CALL_OUT'
+
+  useEffect(() => {
+    setQueue(pathname === '/support/calls' && role === 'MANAGER'
+      ? document.getElementById('support-incoming-queue')
+      : null)
+  }, [pathname, role])
 
   const startRef = useRef(call.start)
   startRef.current = call.start
@@ -722,15 +734,49 @@ export function SupportCallListener({ role }: { role: 'STUDENT' | 'MANAGER' }) {
     await api(`/api/support/calls/${id}`, { method: 'PATCH', body: JSON.stringify({ action: 'end' }) }).catch(() => {})
   }
 
+  const answer = (row: CallRow) => {
+    setRinging(rows => rows.filter(entry => entry.id !== row.id))
+    call.accept(row.id, role === 'MANAGER' ? row.caller.name : 'Support team')
+  }
+
   return (
     <>
-      {incoming && (
+      {queue?.isConnected && incoming ? createPortal(
+        <section className={styles.queue} aria-labelledby="incoming-call-heading">
+          <h2 id="incoming-call-heading">Incoming calls <span>{fresh.length}</span></h2>
+          <div className={styles.grid}>
+            {fresh.map(row => (
+              <article className={styles.card} key={row.id}>
+                <div className={styles.caller}>
+                  <span className={styles.icon}><PhoneIncoming size={20} /></span>
+                  <div>
+                    <h3>{row.caller.name}</h3>
+                    <p>Calling support</p>
+                  </div>
+                </div>
+                <div className={styles.actions}>
+                  <button type="button" className="gz-btn gz-btn--ghost" onClick={() => setProfileId(row.caller.id)}>
+                    <UserRound size={14} /> Details
+                  </button>
+                  <button type="button" className="gz-btn gz-btn--ghost" onClick={() => decline(row.id)}>
+                    <PhoneOff size={14} /> Decline
+                  </button>
+                  <button type="button" className="gz-btn" onClick={() => answer(row)}>
+                    <Phone size={14} /> Answer
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>,
+        queue,
+      ) : incoming && (
         <CallLayer docked={!!profileId}>
           <IncomingCall
             name={fromName} role={role} more={fresh.length - 1} showInfo={!profileId}
             onDecline={() => decline(incoming.id)}
             onInfo={() => setProfileId(incoming.caller.id)}
-            onAnswer={() => { setRinging(r => r.filter(x => x.id !== incoming.id)); call.accept(incoming.id, fromName) }}
+            onAnswer={() => answer(incoming)}
           />
         </CallLayer>
       )}

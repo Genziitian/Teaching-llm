@@ -1,6 +1,12 @@
 'use client'
 
-import { bannerThumb } from '@/lib/banner-url'
+import { ArrowRight, BookOpen, FileText, Info, Layers3, Plus, Search } from 'lucide-react'
+import CourseArtwork from '@/components/CourseArtwork'
+import { useDashboardPreview } from '@/components/dashboard-v2/PreviewContext'
+import { Art, cx } from '@/components/dashboard-v2/ui'
+import dashboard from '@/components/dashboard-v2/dashboard-v2.module.css'
+import ui from '@/components/dashboard-v2/ui.module.css'
+import { courseArtwork } from '@/lib/course-artwork'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Script from 'next/script'
@@ -31,6 +37,9 @@ interface CourseItem {
   icon: string
   courseIconType?: string | null
   teacherName: string
+  bannerUrl?: string | null
+  academicTerm?: string | null
+  isExpired?: boolean
   enrollmentType?: string
   liveUpgradePrice?: number | null
   isDemo?: boolean
@@ -66,6 +75,7 @@ const titleCase = (v: string) => v.replace(/\b[a-z][a-z]*\b/g, w => w[0].toUpper
 
 export default function CoursesPage() {
   const router = useRouter()
+  const preview = useDashboardPreview()
   const { resolvedTheme } = useTheme()
   const { data, error, isLoading } = useSWR<CourseItem[]>('/api/courses', fetcher, {
     revalidateOnFocus: false,
@@ -82,14 +92,13 @@ export default function CoursesPage() {
   const feedbacks = Array.isArray(feedbacksRaw) ? feedbacksRaw : []
   const [selectedFeedbackCourse, setSelectedFeedbackCourse] = useState<CourseItem | null>(null)
 
-  const courses = Array.isArray(data) ? data : (data as any)?.courses || []
+  const courses: CourseItem[] = Array.isArray(data) ? data : (data as any)?.courses || []
   const [search, setSearch] = useState('')
   const [batchTab, setBatchTab] = useState<'all' | 'pro' | 'one' | 'general'>('all')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [infoModalCourse, setInfoModalCourse] = useState<CourseItem | null>(null)
   const [upgradeModalCourse, setUpgradeModalCourse] = useState<CourseItem | null>(null)
   const [upgrading, setUpgrading] = useState(false)
-  const [showUpgradeHint, setShowUpgradeHint] = useState<string | null>(null)
   const [upgradeSuccessOrderId, setUpgradeSuccessOrderId] = useState<string | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
 
@@ -125,19 +134,7 @@ export default function CoursesPage() {
       c.subject?.toLowerCase().includes(debouncedSearch.toLowerCase())) &&
     (batchTab === 'all' || tabKind(c) === batchTab)
   )
-  // Banner art: the same illustrations the Store uses, picked from the course's term / name
-  const courseArt = (c: CourseItem & { academicTerm?: string | null }) => {
-    if ((c as any).bannerUrl) return (c as any).bannerUrl as string
-    const t = `${(c as any).academicTerm || ''} ${c.subject || ''} ${c.name || ''}`.toLowerCase()
-    if (/crash/.test(t)) return '/store-art/store-course.webp'
-    if (/re-?attempt/.test(t)) return '/store-art/term-reattempt.webp'
-    if (/qualifier/.test(t)) return '/store-art/term-qualifier.webp'
-    if (/diploma/.test(t)) return '/store-art/term-diploma.webp'
-    if (/degree/.test(t)) return '/store-art/term-degree.webp'
-    if (/foundation/.test(t)) return '/store-art/term-foundation.webp'
-    if (batchKind(c) === 'general') return '/store-art/term-general.webp'
-    return '/store-art/store-course.webp'
-  }
+  const artOrder = new Map(courses.map((course, index) => [course.id, index] as const))
 
   async function handleUpgrade(courseId: string) {
     setIsProcessing(true)
@@ -405,19 +402,24 @@ export default function CoursesPage() {
           Failed to load courses. {error.message}
         </div>
       ) : null}
-      <div className="gz-courses-bar">
-        <input
-          type="text"
-          placeholder="Search courses…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="gz-input gz-courses-bar__search"
-        />
+      <div className={cx('gz-courses-bar', preview && 'gz-v2-courses-bar')}>
+        <label className="gz-courses-bar__field">
+          {preview && <Search size={16} aria-hidden />}
+          <input
+            type="text"
+            aria-label="Search courses"
+            placeholder="Search courses…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="gz-input gz-courses-bar__search"
+          />
+        </label>
         <div className="gz-tabs">
           {([['all', 'All'], ['pro', 'PRO'], ['one', '1:1'], ['general', 'General']] as const).map(([k, label]) => (
-            <button key={k} className={batchTab === k ? 'is-on' : ''} onClick={() => setBatchTab(k)}>{label}</button>
+            <button key={k} aria-pressed={batchTab === k} className={batchTab === k ? 'is-on' : ''} onClick={() => setBatchTab(k)}>{label}</button>
           ))}
         </div>
+        {preview && <Link href="/courses/explore" className={ui.btnLime}><Plus size={16} /> Add a course</Link>}
       </div>
       <style>{`
         .courses-search-input {
@@ -533,82 +535,101 @@ export default function CoursesPage() {
         }
       `}</style>
 
-        <div className="gz-cc-grid gz-cc-grid--courses">
+      <div className={preview ? cx(ui.courseGrid, 'gz-preview-course-grid') : 'gz-cc-grid gz-cc-grid--courses gz-enrolled-grid'}>
         {filtered.map((course: CourseItem) => {
           const kind = batchKind(course)
           const isRecorded = ['RECORDED', 'FREE'].includes(course.enrollmentType || '')
           const isFreeOrDemo = course.enrollmentType === 'FREE' || !!course.isDemo
           const hasUpgradePrice = isRecorded && !isFreeOrDemo && course.liveUpgradePrice != null && course.liveUpgradePrice > 0
           const batchLabel = kind === 'general' ? 'General Batch' : kind === 'one' ? '1:1 Batch' : kind === 'plus' ? 'PLUS' : 'PRO Batch'
-          const isCourseExpired = (course as any).isExpired
-          const tint = /^#/.test(course.color || '') ? course.color : 'var(--gz-ink)'
+          const isCourseExpired = course.isExpired
+          const title = titleCase(course.name)
+          const href = `/courses/${course.id}`
+          const artIndex = (artOrder.get(course.id) ?? 0) % 3
+          const tone = artIndex === 1 ? 'ink' : 'cobalt'
+          const comparison = isRecorded && !isFreeOrDemo && !isManager && (
+            <button
+              className="gz-cc__info"
+              type="button"
+              onClick={() => setInfoModalCourse(course)}
+              title="Compare PRO vs PLUS"
+              aria-label="Compare PRO and PLUS batches"
+            ><Info size={16} /></button>
+          )
 
-          const inner = (
-            <div data-snow className={`gz-cc${isCourseExpired ? ' is-expired' : ''}`}
-              onMouseEnter={() => { if (!isCourseExpired && !isFreeOrDemo && isRecorded) setShowUpgradeHint(course.id) }}
-              onMouseLeave={() => setShowUpgradeHint(null)}
-            >
-              <div className="gz-cc__banner gz-cc__banner--art">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={bannerThumb(courseArt(course))}
-                  onError={e => { const full = courseArt(course); if (e.currentTarget.src !== full && !e.currentTarget.dataset.fb) { e.currentTarget.dataset.fb = '1'; e.currentTarget.src = full } }}
-                  alt="" loading="lazy" decoding="async"
-                />
-                <span className="gz-cc__pill">{batchLabel}</span>
-                {isCourseExpired && <span className="gz-cc__expired">Expired</span>}
-                {isRecorded && !isFreeOrDemo && !isManager && (
-                  <button
-                    className="gz-cc__info"
-                    onClick={e => { e.preventDefault(); e.stopPropagation(); setInfoModalCourse(course) }}
-                    title="Compare PRO vs PLUS"
-                    aria-label="Compare PRO and PLUS batches"
-                  >i</button>
-                )}
-              </div>
+          return (
+            <article key={course.id} data-snow className={cx(
+              'gz-enrolled-card',
+              preview ? cx(dashboard.card, ui.courseCard, 'gz-preview-course-card') : 'gz-cc',
+              isCourseExpired && 'is-expired',
+            )}>
+              {preview ? (
+                <Art tone={tone} kind={artIndex}>
+                  <span className={ui.artCode}>{batchLabel}</span>
+                  {course.subject && <span className={cx(ui.artLevel, 'gz-v2-course-level')}>{titleCase(course.subject)}</span>}
+                  {isCourseExpired && <span className="gz-cc__expired">Expired</span>}
+                </Art>
+              ) : (
+                <div className="gz-cc__banner gz-cc__banner--art">
+                  <CourseArtwork src={courseArtwork(course, kind === 'general')} />
+                  <span className="gz-cc__pill">{batchLabel}</span>
+                  {isCourseExpired && <span className="gz-cc__expired">Expired</span>}
+                  {comparison}
+                </div>
+              )}
 
-              <div className="gz-cc__body">
-                <div className="gz-cc__name">
-                  {titleCase(course.name)}
-                  {course.isDemo && <span className="gz-cc__tag" style={{ marginLeft: 8, background: 'var(--gz-chip)', color: 'var(--gz-ink-2)' }}>DEMO</span>}
+              <div className={preview ? ui.courseBody : 'gz-cc__body'}>
+                <div className={preview ? 'gz-preview-course-title' : undefined}>
+                  <h2 className="gz-cc__name">{title}</h2>
+                  {preview && comparison}
                 </div>
                 <div className="gz-cc__meta">
-                  {course.subject && <span className="gz-cc__tag" style={{ background: 'var(--gz-chip)', color: 'var(--gz-ink-2)' }}>{titleCase(course.subject)}</span>}
+                  {!preview && course.subject && <span className="gz-cc__who">{titleCase(course.subject)}</span>}
                   {course.teacherName && <span className="gz-cc__who">{titleCase(course.teacherName)}</span>}
+                  {course.isDemo && <span className="gz-cc__tag">Demo</span>}
                 </div>
 
                 {hasUpgradePrice && (
-                  <button className="gz-btn" onClick={e => { e.preventDefault(); e.stopPropagation(); setUpgradeModalCourse(course) }}>
-                    ⚡ Upgrade to PRO — ₹{course.liveUpgradePrice}
+                  <button type="button" className="gz-btn gz-btn--ghost" onClick={() => setUpgradeModalCourse(course)}>
+                    Upgrade to PRO · ₹{course.liveUpgradePrice}
                   </button>
                 )}
 
                 {isStudent && !feedbacks.some((f: any) => f.courseId === course.id) && (
                   <button
                     className="gz-btn gz-btn--ghost mobile-only-feedback-btn"
-                    onClick={e => { e.preventDefault(); e.stopPropagation(); setSelectedFeedbackCourse(course) }}
+                    type="button"
+                    onClick={() => setSelectedFeedbackCourse(course)}
                   >
                     Give Feedback
                   </button>
                 )}
 
-                <div className="gz-cc__stats">
-                  <div><b>{course._count?.topics || 0}</b><span>Topics</span></div>
-                  <div><b>{course._count?.lectures || 0}</b><span>Lectures</span></div>
-                  <div><b>{course._count?.materials || 0}</b><span>Materials</span></div>
-                </div>
+                <ul className={preview ? ui.metaRow : 'gz-enrolled-stats'} aria-label="Course content">
+                  <li>{preview && <Layers3 size={14} />}{course._count?.topics || 0} topics</li>
+                  <li>{preview && <BookOpen size={14} />}{course._count?.lectures || 0} lectures</li>
+                  <li>{preview && <FileText size={14} />}{course._count?.materials || 0} materials</li>
+                </ul>
+                {!isCourseExpired && (
+                  <Link href={href} className={preview ? cx(ui.btnDark, 'gz-preview-course-open') : 'gz-enrolled-open'} aria-label={`Open ${title}`}>
+                    Open course <ArrowRight size={16} />
+                  </Link>
+                )}
               </div>
-            </div>
-          )
-
-          return isCourseExpired ? (
-            <div key={course.id} style={{ display: 'flex' }}>{inner}</div>
-          ) : (
-            <Link key={course.id} href={`/courses/${course.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'flex' }}>{inner}</Link>
+            </article>
           )
         })}
 
-        {helpCard && helpCard.isEnabled && (
+        {preview && helpCard && helpCard.isEnabled && (
+          <a href={helpCard.redirectUrl} target="_blank" rel="noopener noreferrer" className="gz-v2-more-card">
+            <span className="gz-v2-more-card__icon"><Plus size={22} /></span>
+            <strong>{helpCard.title || 'Need help?'}</strong>
+            <small>Browse more courses for this term, or ask the team which batch fits you.</small>
+            <span className="gz-v2-more-card__cta">{helpCard.buttonText || 'Enroll in more'} <ArrowRight size={15} /></span>
+          </a>
+        )}
+
+        {!preview && helpCard && helpCard.isEnabled && (
           <a href={helpCard.redirectUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'inherit', display: 'flex' }}>
             <div data-snow className="gz-cc gz-cc--help">
               <div className="gz-cc__banner gz-cc__banner--help">

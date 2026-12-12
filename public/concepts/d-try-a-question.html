@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept D · Try a question · Gen-Z IITian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap" />
+<style>
+:root{--lime:#c6f432;--cobalt:#2546f5;--ink:#141414;--coral:#ff6b4a;--muted:#67666f;--hair:rgba(20,20,40,.08);
+--serif:'Fraunces',Georgia,serif;--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;--spring:cubic-bezier(.3,1.5,.5,1)}
+*{box-sizing:border-box}html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;background:#f4f5fb}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.m{display:inline-block;width:1em;height:1em;vertical-align:-.14em}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.03em;margin:0}
+.kick{font:600 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 24px;border-radius:16px;font:600 15px var(--sans);border:0;cursor:pointer;transition:transform .2s var(--spring),box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:0 10px 24px -12px rgba(20,20,40,.6)}
+.btn-lime{background:var(--lime);color:var(--ink)}
+.btn-glass{background:rgba(255,255,255,.7);border:1px solid var(--hair)}
+
+/* soft mesh background */
+.mesh{position:absolute;inset:0 0 auto;height:1100px;overflow:hidden;z-index:-1}
+.mesh i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.7;animation:drift 18s ease-in-out infinite}
+.mesh i:nth-child(1){width:560px;height:560px;left:-120px;top:-80px;background:#cfd8ff}
+.mesh i:nth-child(2){width:520px;height:520px;right:-100px;top:60px;background:#e8fbb4;animation-delay:-6s}
+.mesh i:nth-child(3){width:420px;height:420px;left:40%;top:420px;background:#ffd9cf;opacity:.5;animation-delay:-12s}
+@keyframes drift{50%{transform:translate(40px,30px) scale(1.08)}}
+
+nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:8px;font:700 18px var(--serif)}
+.links{display:flex;gap:4px;padding:5px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid var(--hair);backdrop-filter:blur(10px)}
+.links a{padding:8px 14px;border-radius:10px;font-size:14px;color:var(--muted)}.links a:hover{background:#fff;color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:56px 0 96px}
+.hero>*{min-width:0}
+.hero h1{font-size:clamp(42px,5vw,70px);line-height:1.02;margin:18px 0 20px}
+.hl{background:linear-gradient(var(--lime),var(--lime)) no-repeat 0 72%/100% 38%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero p{font-size:18px;line-height:1.55;color:var(--muted);margin:0 0 28px;max-width:44ch}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.mini{display:flex;gap:22px;margin-top:34px}.mini b{display:block;font:700 26px var(--serif)}.mini span{font-size:13px;color:var(--muted)}
+
+/* quiz card */
+.qwrap{position:relative}
+.qcard{position:relative;border-radius:28px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 0 #fff inset,0 40px 80px -40px rgba(30,40,120,.35),0 0 0 1px var(--hair);padding:26px;transition:transform .5s var(--spring)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-right:64px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#eef1ff;color:var(--cobalt);font:600 11px var(--mono);letter-spacing:.06em}
+.timer{font:600 12px var(--mono);color:var(--muted)}
+.qtext{font:600 22px/1.35 var(--serif);margin:0 0 18px}
+.qtext code{font:600 19px var(--mono);background:#f2f2f6;padding:2px 8px;border-radius:8px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--hair);background:#fff;font:500 16px var(--sans);text-align:left;cursor:pointer;transition:transform .25s var(--spring),border-color .2s,background .2s}
+.opt:hover:not(:disabled){transform:translateX(4px);border-color:var(--cobalt)}
+.opt i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#f2f2f6;font:600 13px var(--mono);font-style:normal}
+.opt.right{background:#f4fdd9;border-color:#9cc61a}.opt.right i{background:var(--lime)}
+.opt.wrong{background:#fff1ec;border-color:var(--coral)}.opt.wrong i{background:var(--coral);color:#fff}
+.opt:disabled{cursor:default;color:var(--ink)}.opt:disabled:not(.right):not(.wrong){opacity:.55}
+.explain{max-height:0;overflow:hidden;transition:max-height .5s ease,margin .3s}
+.explain.show{max-height:340px;margin-top:16px}
+.explain div{padding:16px;border-radius:16px;background:var(--ink);color:#fff;font-size:14.5px;line-height:1.55}
+.explain b{color:var(--lime)}
+.explain .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mascot{position:absolute;right:-30px;top:-46px;width:100px;height:100px;transition:transform .5s var(--spring);filter:drop-shadow(0 14px 16px rgba(20,20,60,.2))}
+.mascot.yay{transform:translateY(-16px) rotate(-12deg) scale(1.1)}
+.mascot.hmm{transform:rotate(14deg)}
+.bubble{position:absolute;right:70px;top:-36px;padding:8px 12px;border-radius:14px 14px 4px 14px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;opacity:0;transform:translateY(6px);transition:all .3s}
+.bubble.show{opacity:1;transform:none}
+.stack{position:absolute;inset:14px -14px -14px 14px;border-radius:28px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);z-index:-1}
+.confetti{position:absolute;pointer-events:none;width:8px;height:12px;border-radius:2px;animation:fall 1s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+
+/* finder */
+section{padding:100px 0}
+.head{text-align:center;max-width:640px;margin:0 auto 44px}.head h2{font-size:clamp(34px,4vw,54px);line-height:1.05;margin:12px 0 12px}.head p{margin:0;color:var(--muted);font-size:17px;line-height:1.55}
+.finder{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:stretch}
+.panel{border-radius:28px;background:#fff;border:1px solid var(--hair);box-shadow:0 30px 60px -40px rgba(30,40,120,.3);padding:26px}
+.ql{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.seg button{padding:10px 16px;border-radius:12px;border:1px solid var(--hair);background:#f7f7fb;font:600 14.5px var(--sans);cursor:pointer;transition:all .2s}
+.seg button:hover{border-color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rec{position:relative;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#2546f5,#1b33c4);color:#fff;border:0}
+.rec:after{content:'';position:absolute;right:-80px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(198,244,50,.6),transparent)}
+.rec>*{position:relative;z-index:1}
+.rec small{font:600 11px var(--mono);letter-spacing:.12em;color:var(--lime)}
+.rec h3{font-size:34px;margin:10px 0 6px}.rec p{margin:0;color:rgba(255,255,255,.8);line-height:1.5}
+.rec ul{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:8px}.rec li{display:flex;gap:10px;font-size:15px}.rec li:before{content:'✓';color:var(--lime);font-weight:700}
+.rec .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.2)}
+.rec .foot b{font:700 36px var(--serif)}.rec .foot span{font-size:13px;opacity:.75}
+.rec svg.rm{position:absolute;right:22px;top:22px;width:70px;height:70px;transition:transform .4s var(--spring)}
+
+/* chat proof */
+.chatwall{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.thread{border-radius:24px;background:#fff;border:1px solid var(--hair);padding:18px;box-shadow:0 30px 60px -44px rgba(30,40,120,.35)}
+.thread .who{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.thread .who i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px var(--serif);font-style:normal}
+.thread .who b{display:block;color:var(--ink);font-size:14.5px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#f1f2f8;font-size:14.5px;line-height:1.45;margin-bottom:8px}
+.msg.us{margin-left:auto;border-radius:16px 16px 4px 16px;background:var(--lime)}
+.time{font:500 10.5px var(--mono);color:#9a99a3;text-align:right}
+
+/* final */
+.final{position:relative;border-radius:36px;padding:80px 40px;text-align:center;background:#fff;border:1px solid var(--hair);overflow:hidden;box-shadow:0 40px 80px -50px rgba(30,40,120,.4)}
+.final:before{content:'';position:absolute;inset:-40% -10% auto;height:120%;background:radial-gradient(40% 50% at 30% 50%,#dfe5ff,transparent 70%),radial-gradient(40% 50% at 70% 50%,#eefcc6,transparent 70%);z-index:0}
+.final>*{position:relative}
+.final h2{font-size:clamp(38px,5vw,64px);line-height:1.04;max-width:16ch;margin:16px auto 16px}
+.final p{color:var(--muted);margin:0 0 28px;font-size:17px}
+.crew{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.crew svg{transition:transform .3s var(--spring)}.crew svg:hover{transform:translateY(-10px) rotate(-10deg)}
+footer{display:flex;justify-content:space-between;padding:36px 0 56px;font-size:13px;color:var(--muted)}
+.tag{position:fixed;right:16px;bottom:16px;z-index:30;padding:8px 14px;border-radius:10px;background:var(--cobalt);color:#fff;font:600 11px var(--mono);letter-spacing:.08em}
+
+@media(max-width:900px){.links{display:none}.hero,.finder{grid-template-columns:1fr}.chatwall{grid-template-columns:1fr;max-width:520px;margin:0 auto}.hero{padding-top:24px}section{padding:72px 0}}
+@media(max-width:560px){.mascot{right:-6px;width:80px;height:80px}.bubble{right:70px}.qcard{padding:20px}.qtext{font-size:19px}.final{padding:56px 20px;border-radius:26px}.mini{gap:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="e"><ellipse cx="48" cy="62" rx="10" ry="12" fill="#fff"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#fff"/><circle cx="50" cy="63" r="5" fill="#141414"/><circle cx="74" cy="63" r="5" fill="#141414"/><path d="M70 82 q5 5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="gz"><g fill="#2546f5"><circle cx="40" cy="62" r="25"/><circle cx="62" cy="44" r="29"/><circle cx="84" cy="62" r="23"/><circle cx="60" cy="74" r="28"/></g><use href="#e"/></g>
+<g id="topper"><circle cx="60" cy="68" r="40" fill="#141414"/><path d="M28 30 l32 -14 l32 14 l-32 14z" fill="#141414"/><path d="M92 30 v16" stroke="#141414" stroke-width="4"/><circle cx="92" cy="49" r="4" fill="#c6f432"/><use href="#e"/></g>
+<g id="doodle"><path d="M60 22 c30 0 44 24 44 50 c0 22 -18 32 -44 32 s-44 -10 -44 -32 c0 -26 14 -50 44 -50z" fill="#ff6b4a"/><path d="M24 42 q36 -16 72 0" stroke="#141414" stroke-width="6" fill="none" stroke-linecap="round"/><use href="#e"/></g>
+<g id="spark"><rect x="18" y="26" width="84" height="80" rx="34" fill="#c6f432"/><path d="M56 6 l-8 22 h12 l-6 16 l18 -24 h-12 l6 -14z" fill="#141414"/><use href="#e"/></g>
+</defs></svg>
+<div class="mesh"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <nav><a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 120 120"><use href="#gz"/></svg>Gen-Z IITian</a>
+    <div class="links"><a href="#">Courses</a><a href="#">Syllabus</a><a href="#">1:1 Program</a><a href="#">Resources</a><a href="#">Careers</a></div>
+    <a class="btn btn-ink" style="height:42px;border-radius:12px" href="#">Log in</a></nav>
+
+  <header class="hero">
+    <div>
+      <span class="kick">Don't take our word for it</span>
+      <h1>Clear every term <svg class="m" viewBox="0 0 120 120"><use href="#gz"/></svg> of your IIT degree. <span class="hl">One week</span> <svg class="m" viewBox="0 0 120 120"><use href="#doodle"/></svg> at a time.</h1>
+      <p>Try one real-style Quiz 1 question on the right. That's how every class works: example first, then the idea, then the PYQ.</p>
+      <div class="ctas"><a class="btn btn-ink" href="#find">Find my batch →</a><a class="btn btn-glass" href="#">▶ Free lectures</a></div>
+      <div class="mini"><div><b>6K+</b><span>students</span></div><div><b>15+</b><span>courses</span></div><div><b>17K</b><span>on YouTube</span></div></div>
+    </div>
+
+    <div class="qwrap">
+      <div class="stack"></div>
+      <div class="qcard" id="qcard">
+        <svg class="mascot" id="mascot" viewBox="0 0 120 120"><use href="#spark"/></svg>
+        <span class="bubble" id="bubble"></span>
+        <div class="qhead"><span class="chip">MATHS I · QUIZ 1 · WEEK 2</span><span class="timer" id="timer">00:30</span></div>
+        <p class="qtext">If <code>f(x) = 2x + 3</code>, what is <code>f⁻¹(7)</code>?</p>
+        <div class="opts" id="opts">
+          <button class="opt" data-k="0"><i>A</i>17</button>
+          <button class="opt" data-k="1"><i>B</i>2</button>
+          <button class="opt" data-k="2"><i>C</i>5</button>
+          <button class="opt" data-k="3"><i>D</i>1/17</button>
+        </div>
+        <div class="explain" id="explain"><div><b>How we'd teach it:</b> f⁻¹(7) asks “which x gives 7?” So solve 2x + 3 = 7 → x = 2. The common trap is computing f(7) = 17.
+          <div class="row"><a class="btn btn-lime" style="height:40px;font-size:14px" href="#find">Find my batch →</a><button class="btn" style="height:40px;font-size:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)" id="again">Try again</button></div></div></div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<section id="find" style="padding-top:20px"><div class="wrap">
+  <div class="head"><span class="kick">Two taps</span><h2>Find <span class="hl">your batch.</span></h2><p>Tell us where you are. We'll show the one batch that fits.</p></div>
+  <div class="finder">
+    <div class="panel">
+      <p class="ql">I'm in</p>
+      <div class="seg" id="lvl"><button>Qualifier</button><button class="on">Foundation</button><button>Diploma</button></div>
+      <p class="ql">Preparing for</p>
+      <div class="seg" id="exm"></div>
+      <p class="ql">Stuck since</p>
+      <div class="seg" id="since"><button class="on">Just now</button><button>Earlier weeks too</button></div>
+    </div>
+    <div class="panel rec" id="rec">
+      <svg class="rm" viewBox="0 0 120 120"><use href="#doodle"/></svg>
+      <small id="rk">RECOMMENDED FOR YOU</small>
+      <h3 id="rt"></h3><p id="rd"></p>
+      <ul id="rl"></ul>
+      <div class="foot"><div><b id="rp"></b> <span>per subject</span></div><a class="btn btn-lime" href="#">Enrol →</a></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="head"><span class="kick">Feedback</span><h2>From people who sat the same exams.</h2></div>
+  <div class="chatwall">
+    <div class="thread"><div class="who"><i style="background:var(--cobalt)">A</i><span><b>Aryan Sharma</b>Cleared the Qualifier</span></div><div class="msg">The reattempt batch was a game changer.</div><div class="msg">The mock tests were exactly like the real exam pattern and helped me clear comfortably.</div><div class="time">✓✓</div></div>
+    <div class="thread"><div class="who"><i style="background:var(--coral)">P</i><span><b>Priya Patel</b>Foundation, Maths II</span></div><div class="msg">Maths 2 concepts were tough, but the Foundation course simplified everything.</div><div class="msg">The doubt sessions helped a lot.</div><div class="time">✓✓</div></div>
+    <div class="thread"><div class="who"><i style="background:var(--ink)">R</i><span><b>Rohan Das</b>Diploma student</span></div><div class="msg">I am pursuing the Diploma now, and Gen-Z IITian has been with me since day one.</div><div class="msg">Best notes and community.</div><div class="time">✓✓</div></div>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <div class="final">
+    <div class="crew"><svg width="58" height="58" viewBox="0 0 120 120"><use href="#topper"/></svg><svg width="58" height="58" viewBox="0 0 120 120"><use href="#gz"/></svg><svg width="58" height="58" viewBox="0 0 120 120"><use href="#doodle"/></svg><svg width="58" height="58" viewBox="0 0 120 120"><use href="#spark"/></svg></div>
+    <h2>Liked that question? <span class="hl">There are 12 weeks of them.</span></h2>
+    <p>Live classes, topic-wise PYQs and a doubt room, every week of the term.</p>
+    <div class="ctas" style="justify-content:center"><a class="btn btn-ink" href="#">Enrol for Sept term →</a><a class="btn btn-glass" href="#">Get the app</a></div>
+  </div>
+  <footer><span>© 2026 Gen-Z IITian</span><span>Independent, not affiliated with IIT Madras.</span></footer>
+</div>
+<span class="tag">CONCEPT D · TRY A QUESTION</span>
+
+<script>
+// quiz
+const opts=[...document.querySelectorAll('.opt')],m=document.getElementById('mascot'),bub=document.getElementById('bubble');
+let t=30,tm=setInterval(()=>{t=Math.max(0,t-1);timer.textContent='00:'+String(t).padStart(2,'0')},1000);
+const say=s=>{bub.textContent=s;bub.classList.add('show')};
+opts.forEach(o=>o.onclick=()=>{clearInterval(tm);const ok=o.dataset.k==='1';opts.forEach(x=>{x.disabled=true;if(x.dataset.k==='1')x.classList.add('right')});
+ if(ok){m.classList.add('yay');say('Nailed it! 🎉');burst()}else{o.classList.add('wrong');m.classList.add('hmm');say('Classic trap. Here’s why ↓')}
+ explain.classList.add('show')});
+again.onclick=()=>{opts.forEach(x=>{x.disabled=false;x.classList.remove('right','wrong')});m.className.baseVal='mascot';bub.classList.remove('show');explain.classList.remove('show');t=30;tm=setInterval(()=>{t=Math.max(0,t-1);timer.textContent='00:'+String(t).padStart(2,'0')},1000)};
+function burst(){const c=['#c6f432','#2546f5','#ff6b4a','#141414'];for(let i=0;i<26;i++){const d=document.createElement('i');d.className='confetti';d.style.left='80%';d.style.top='10%';d.style.background=c[i%4];d.style.setProperty('--x',(Math.random()*-320)+'px');d.style.setProperty('--y',(Math.random()*260-40)+'px');qcard.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+
+// batch finder
+const EX={Qualifier:['First attempt','Re-attempt'],Foundation:['Quiz 1','Quiz 2','End Term','OPPE'],Diploma:['Quiz 1','Quiz 2','End Term','OPPE','Project']};
+const INFO={'First attempt':['Live · Weeks 1–4 + qualifier exam prep',1299],'Re-attempt':['Live revision · Weeks 1–4 + exam prep',999],'Quiz 1':['Live · Weeks 1–4',699],'Quiz 2':['Live · Weeks 5–8',699],'End Term':['Live · Weeks 9–12 + full revision',999],'OPPE':['Live coding practice + mock OPPE · Python / Java',599],'Project':['Project guidance + viva practice',1499]};
+const ADD={'Quiz 2':['Weeks 1–4 recordings',199],'End Term':['Weeks 1–8 recordings',349]};
+const MAS={Qualifier:'topper',Foundation:'doodle',Diploma:'spark'};
+let L='Foundation',E='Quiz 2',S=0;
+const seg=(el,items,cur,fn)=>{el.innerHTML=items.map(x=>`<button class="${x===cur?'on':''}">${x}</button>`).join('');[...el.children].forEach(b=>b.onclick=()=>fn(b.textContent))};
+function render(){
+ seg(lvl,Object.keys(EX),L,v=>{L=v;E=EX[v][0];render()});
+ seg(exm,EX[L],E,v=>{E=v;render()});
+ seg(since,['Just now','Earlier weeks too'],S?'Earlier weeks too':'Just now',v=>{S=v!=='Just now'?1:0;render()});
+ const [d,p]=INFO[E],a=ADD[E],add=S&&a;
+ rt.textContent=`${L} · ${E}`;rd.textContent=d;
+ rl.innerHTML=['Live classes + recordings','Topic-wise PYQs with solutions','Doubt room + short notes'].concat(add?[`Includes ${a[0]}`]:[]).map(x=>`<li>${x}</li>`).join('');
+ rp.textContent='₹'+(p+(add?a[1]:0)).toLocaleString('en-IN');
+ rk.textContent=S&&!a?'RECOMMENDED · ADD A FULL-TERM BATCH FOR EARLIER WEEKS':'RECOMMENDED FOR YOU';
+ rec.querySelector('.rm use').setAttribute('href','#'+MAS[L]);
+ const r=rec.querySelector('.rm');r.style.transform='rotate(-14deg) scale(1.1)';setTimeout(()=>r.style.transform='',300);
+}
+render();
+</script>
+</body>
+</html>

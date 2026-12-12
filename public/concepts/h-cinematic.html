@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Concept H · Cinematic · Gen-Z IITian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" />
+<style>
+:root{--bg:#f5f5f7;--ink:#0b0b0c;--ink2:#3a3a40;--mut:#86868b;--line:rgba(0,0,0,.08);--c:#2546f5;--cl:#e9edff;--lime:#c6f432;
+--sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.05em;line-height:1}
+.m{display:inline-block;width:.82em;height:.82em;vertical-align:-.06em}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-weight:500;font-size:15px}
+.btn-c{background:var(--c);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 10px 24px -10px rgba(37,70,245,.8)}
+.btn-t{color:var(--c)}.btn-t:hover{text-decoration:underline}
+.mono{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:rgba(245,245,247,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;justify-content:space-between;height:52px;font-size:13px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.links{display:flex;gap:28px;color:var(--ink2)}.links a:hover{color:var(--ink)}
+.nb{height:30px;padding:0 14px;font-size:13px}
+
+/* hero */
+.hero{text-align:center;padding:96px 0 0;overflow:hidden}
+.hero .mono{color:var(--c)}
+.hero h1{font-size:clamp(42px,7.4vw,112px);margin:22px auto 0;text-wrap:balance}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(8px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s}
+.hero.go h1 .w{opacity:1;transform:none;filter:none}
+.hero h1 .dim{color:#b5b5ba}
+.hero p{max-width:560px;margin:26px auto 0;font-size:19px;color:var(--ink2);opacity:0;transition:opacity 1s .9s}
+.hero.go p,.hero.go .ctas{opacity:1}
+.ctas{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:30px;opacity:0;transition:opacity 1s 1.1s;flex-wrap:wrap}
+.stage{position:relative;height:640px;margin-top:70px;perspective:1600px}
+.dev{position:absolute;left:50%;top:0;transform-origin:50% 0;will-change:transform}
+.laptop{width:980px;max-width:calc(100vw - 48px);transform:translateX(-50%) rotateX(var(--rx,24deg)) scale(var(--sc,.92));}
+.lid{border-radius:22px 22px 0 0;background:#1b1b1f;padding:12px 12px 0;box-shadow:0 0 0 1px #2c2c31 inset,0 40px 90px -30px rgba(0,0,0,.45)}
+.scr{border-radius:12px 12px 0 0;aspect-ratio:16/9.4;background:#0c0c0f;overflow:hidden;position:relative;color:#e7e7ea;text-align:left}
+.base{height:16px;margin:0 -44px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#d7d7dc,#a9a9b0);box-shadow:0 20px 40px -14px rgba(0,0,0,.4)}
+.base:before{content:"";display:block;width:140px;height:6px;margin:0 auto;border-radius:0 0 8px 8px;background:#9b9ba2}
+/* lecture screen */
+.lec{position:absolute;inset:0;display:grid;grid-template-columns:1fr 270px}
+.board{position:relative;padding:34px 40px;background:radial-gradient(120% 90% at 30% 20%,#14182e,#0c0c0f 70%)}
+.board .mono{color:#8fa0ff}
+.board h4{margin:10px 0 0;font-size:30px;font-weight:600;letter-spacing:-.03em}
+.eq{margin-top:28px;font:500 32px/1.6 var(--mono);color:#fff}
+.eq .hl{color:var(--lime)}
+.eq small{display:block;font-size:17px;color:#8b8b93}
+.live{position:absolute;left:40px;bottom:28px;display:flex;gap:10px;align-items:center;font:500 12px var(--mono);color:#c4c4cc}
+.live b{display:inline-flex;align-items:center;gap:6px;background:#ff3b30;color:#fff;padding:4px 9px;border-radius:6px;font-weight:600}
+.live b:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.tutor{position:absolute;right:28px;bottom:24px;width:150px;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(160deg,#2a2f4a,#16161b);box-shadow:0 0 0 1px rgba(255,255,255,.1) inset;display:grid;place-items:center}
+.tutor svg{width:64px;height:64px}
+.chat{border-left:1px solid rgba(255,255,255,.07);padding:18px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.chat .mono{color:#6b6b74;margin-bottom:4px}
+.msg{padding:9px 11px;border-radius:12px;background:#17171b;color:#c4c4cc;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;opacity:0;transform:translateY(6px);transition:.5s}
+.msg.in{opacity:1;transform:none}
+.msg b{display:block;font:500 11px var(--mono);color:#8fa0ff;margin-bottom:2px}
+.msg.me{background:var(--c);color:#fff;box-shadow:none}.msg.me b{color:#dfe5ff}
+
+section{padding:140px 0}
+/* scroll text */
+.say{max-width:980px;margin:0 auto;font-size:clamp(30px,4.6vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1.1}
+.say span{color:#cfcfd4;transition:color .25s}
+.say span.on{color:var(--ink)}
+.say span.c.on{color:var(--c)}
+
+/* pinned story */
+.story{position:relative;height:420vh}
+.pin{position:sticky;top:52px;height:calc(100vh - 52px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}
+.steps{position:relative;height:340px}
+.step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.step.on{opacity:1;transform:none;pointer-events:auto}
+.step .mono{color:var(--c)}
+.step h3{font-size:clamp(34px,4.4vw,58px);margin-top:14px}
+.step p{font-size:18px;color:var(--ink2);max-width:420px;margin:18px 0 0}
+.prog{display:flex;gap:8px;margin-top:36px}
+.prog i{width:28px;height:4px;border-radius:9px;background:#d9d9de;overflow:hidden;position:relative}
+.prog i b{position:absolute;inset:0;width:0;background:var(--ink)}
+.phone{justify-self:center;position:relative;width:300px;height:610px;border-radius:52px;background:#1b1b1f;padding:12px;box-shadow:0 0 0 1px #34343a inset,0 0 0 3px #d4d4d8,0 50px 90px -30px rgba(0,0,0,.45)}
+.phone:before{content:"";position:absolute;top:22px;left:50%;width:92px;height:26px;border-radius:20px;background:#000;transform:translateX(-50%);z-index:3}
+.ps{position:relative;height:100%;border-radius:40px;overflow:hidden;background:#0c0c0f;color:#e7e7ea}
+.sc{position:absolute;inset:0;padding:64px 18px 20px;opacity:0;transform:scale(1.04);transition:opacity .5s,transform .6s}
+.sc.on{opacity:1;transform:none}
+.sc h5{margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em}
+.sc .mono{color:#6b6b74;font-size:11px}
+.dl{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.dr{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:#17171b;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;font-size:13.5px}
+.dr i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-style:normal;font:600 11px var(--mono);background:#232329;color:#c4c4cc}
+.dr.c i{background:var(--c);color:#fff}.dr.l i{background:var(--lime);color:#141414}
+.dr small{display:block;color:#8b8b93;font-size:11.5px}
+.dr .ok{margin-left:auto;color:#8fa0ff;font:500 11px var(--mono)}
+.vid{margin-top:16px;aspect-ratio:16/10;border-radius:16px;background:radial-gradient(120% 100% at 30% 20%,#1c2350,#0f0f14);display:flex;flex-direction:column;justify-content:center;padding:16px;font:500 17px var(--mono);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset}
+.vid small{font-size:10.5px;color:#8fa0ff;margin-bottom:8px}
+.q{margin-top:14px;padding:14px;border-radius:16px;background:#17171b;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset;font-size:13.5px}
+.q .tg{display:flex;gap:6px;margin-bottom:10px}.q .tg span{font:500 10px var(--mono);padding:3px 7px;border-radius:6px;background:#232329;color:#a1a1aa}
+.op{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin-top:8px;background:#121216;box-shadow:0 0 0 1px rgba(255,255,255,.07) inset;font-size:13px}
+.op b{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:600 11px var(--mono);background:#232329}
+.op.r{box-shadow:0 0 0 1.5px var(--c) inset;background:rgba(37,70,245,.14)}.op.r b{background:var(--c)}
+.bub{margin-top:10px;max-width:86%;padding:10px 12px;border-radius:16px;font-size:13px;line-height:1.45}
+.bub.u{margin-left:auto;background:var(--c);color:#fff;border-bottom-right-radius:5px}
+.bub.g{background:#1c1c21;border-bottom-left-radius:5px;color:#d4d4d8}
+.gzh{display:flex;align-items:center;gap:10px;margin-top:6px}
+.gzh svg{width:36px;height:36px}
+.inp{position:absolute;left:14px;right:14px;bottom:18px;height:40px;border-radius:20px;background:#17171b;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;display:flex;align-items:center;padding:0 14px;font-size:12.5px;color:#6b6b74}
+
+/* horizontal */
+.hz{position:relative}
+.hpin{position:sticky;top:52px;height:calc(100vh - 52px);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hhead{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.hhead h2{font-size:clamp(36px,5vw,68px);max-width:12ch}
+.hhead p{color:var(--ink2);max-width:340px;margin:0;font-size:17px}
+.track{display:flex;gap:18px;margin-top:46px;padding-left:max(24px,calc((100vw - 1120px)/2 + 24px));will-change:transform}
+.lv{flex:none;width:380px;height:430px;border-radius:30px;padding:30px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 20px 40px -24px rgba(0,0,0,.2)}
+.lv.k{background:#0b0b0c;color:#fff}.lv.c{background:var(--c);color:#fff}
+.lv .mono{color:inherit;opacity:.6}
+.lv h3{font-size:44px;margin-top:12px}
+.lv p{margin:14px 0 0;font-size:16px;opacity:.75;max-width:290px}
+.lv ul{list-style:none;padding:0;margin:auto 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.lv li{font:500 12px var(--mono);padding:6px 10px;border-radius:999px;box-shadow:0 0 0 1px currentColor inset;opacity:.75}
+.lv svg.mm{position:absolute;right:22px;top:22px;width:84px;height:84px}
+
+/* big facts */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fact{border-radius:30px;background:#fff;padding:36px 30px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 20px 40px -24px rgba(0,0,0,.18)}
+.fact b{display:block;font-size:clamp(72px,9vw,128px);font-weight:600;letter-spacing:-.06em;line-height:.9}
+.fact b em{font-style:normal;color:var(--c)}
+.fact span{display:block;margin-top:14px;font-size:18px;color:var(--ink2)}
+
+/* quote */
+.qt{text-align:center;max-width:900px;margin:0 auto}
+.qt blockquote{margin:0;font-size:clamp(28px,3.8vw,48px);font-weight:600;letter-spacing:-.04em;line-height:1.15;transition:opacity .5s}
+.qt .who{margin-top:24px;font-size:15px;color:var(--mut);transition:opacity .5s}
+.qdots{display:flex;gap:8px;justify-content:center;margin-top:28px}
+.qdots button{width:8px;height:8px;border-radius:9px;border:0;padding:0;background:#d0d0d5;cursor:pointer;transition:width .3s,background .3s}
+.qdots button.on{width:26px;background:var(--ink)}
+
+/* finale */
+.fin{position:relative;background:#000;color:#fff;text-align:center;padding:160px 0 0;overflow:hidden}
+.fin:before{content:"";position:absolute;left:50%;bottom:-30%;width:min(1200px,140%);height:80%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(37,70,245,.9),rgba(37,70,245,.25) 50%,transparent)}
+.fin>*{position:relative}
+.fin h2{font-size:clamp(52px,10vw,150px);letter-spacing:-.06em}
+.fin p{color:#a1a1a6;font-size:19px;max-width:480px;margin:24px auto 34px}
+.fin .btn-t{color:#8fa0ff}
+.crew{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-top:90px}
+.crew svg{width:120px;height:120px;transform:translateY(30%)}
+.crew svg:nth-child(2),.crew svg:nth-child(3){width:150px;height:150px}
+.foot{position:relative;border-top:1px solid rgba(255,255,255,.1);padding:24px 0 30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:#86868b;background:#000}
+.tag{position:fixed;right:16px;bottom:16px;z-index:40;padding:8px 14px;border-radius:9px;background:var(--ink);color:#fff;font:600 11px var(--mono);letter-spacing:.06em}
+
+@media(max-width:900px){.links{display:none}.lec{grid-template-columns:1fr}.chat{display:none}.board{padding:18px 20px}.board h4{font-size:18px}.eq{font-size:17px;margin-top:12px}.eq small{font-size:12px}.live{left:20px;bottom:14px}.tutor{width:84px;right:14px;bottom:12px}.tutor svg{width:40px;height:40px}.stage{height:auto;padding-bottom:30px}.dev{position:relative;left:auto}.laptop{transform:rotateX(var(--rx,24deg)) scale(var(--sc,.92));margin:0 auto}.base{margin:0 -14px;height:10px}
+ .pin{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;align-content:start;padding-top:16px}.steps{height:170px}.step h3{font-size:30px}.step p{font-size:15px;margin-top:10px}.prog{margin-top:16px}.phone{width:236px;height:480px;border-radius:42px}.ps{border-radius:32px}.phone:before{top:18px;width:72px;height:20px}.sc{padding-top:50px}
+ .hhead{flex-direction:column;align-items:start}.lv{width:300px;height:380px;padding:24px}.lv h3{font-size:36px}.lv svg.mm{width:64px;height:64px}
+ .facts{grid-template-columns:1fr}.crew svg{width:72px;height:72px}.crew svg:nth-child(2),.crew svg:nth-child(3){width:90px;height:90px}}
+@media(max-width:600px){.lt{display:none}.hero h1{font-size:36px}.hero{padding-top:64px}.hero p{font-size:16.5px}section{padding:100px 0}.fin{padding-top:110px}.fin p{font-size:16.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="e"><ellipse cx="48" cy="62" rx="10" ry="12" fill="#fff"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#fff"/><circle cx="50" cy="63" r="5" fill="#141414"/><circle cx="74" cy="63" r="5" fill="#141414"/><path d="M70 82 q5 5 10 0" stroke="#141414" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="gz"><g fill="#2546f5"><circle cx="40" cy="62" r="25"/><circle cx="62" cy="44" r="29"/><circle cx="84" cy="62" r="23"/><circle cx="60" cy="74" r="28"/></g><use href="#e"/></g>
+<g id="gzw"><g fill="#fff"><circle cx="40" cy="62" r="25"/><circle cx="62" cy="44" r="29"/><circle cx="84" cy="62" r="23"/><circle cx="60" cy="74" r="28"/></g><ellipse cx="48" cy="62" rx="10" ry="12" fill="#1631c4"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#1631c4"/><circle cx="50" cy="63" r="5" fill="#fff"/><circle cx="74" cy="63" r="5" fill="#fff"/></g>
+<g id="topper"><circle cx="60" cy="68" r="40" fill="#141414"/><path d="M28 30 l32 -14 l32 14 l-32 14z" fill="#141414"/><path d="M92 30 v16" stroke="#141414" stroke-width="4"/><circle cx="92" cy="49" r="4" fill="#c6f432"/><use href="#e"/></g>
+<g id="topperw"><circle cx="60" cy="68" r="40" fill="#fff"/><path d="M28 30 l32 -14 l32 14 l-32 14z" fill="#fff"/><path d="M92 30 v16" stroke="#fff" stroke-width="4"/><circle cx="92" cy="49" r="4" fill="#c6f432"/><ellipse cx="48" cy="62" rx="10" ry="12" fill="#141414"/><ellipse cx="72" cy="62" rx="10" ry="12" fill="#141414"/><circle cx="50" cy="63" r="5" fill="#fff"/><circle cx="74" cy="63" r="5" fill="#fff"/></g>
+<g id="doodle"><path d="M60 22 c30 0 44 24 44 50 c0 22 -18 32 -44 32 s-44 -10 -44 -32 c0 -26 14 -50 44 -50z" fill="#ff6b4a"/><path d="M24 42 q36 -16 72 0" stroke="#141414" stroke-width="6" fill="none" stroke-linecap="round"/><use href="#e"/></g>
+<g id="spark"><rect x="18" y="26" width="84" height="80" rx="34" fill="#c6f432"/><path d="M56 6 l-8 22 h12 l-6 16 l18 -24 h-12 l6 -14z" fill="#141414"/><use href="#e"/></g>
+</defs></svg>
+
+<nav><div class="wrap navin">
+  <a class="logo" href="#"><svg width="22" height="22" viewBox="0 0 120 120"><use href="#gz"/></svg>Gen-Z IITian</a>
+  <div class="links"><a href="#">Courses</a><a href="#">Syllabus</a><a href="#">1:1 Program</a><a href="#">Resources</a><a href="#">Careers</a></div>
+  <a class="btn btn-c nb" href="#">Enrol</a>
+</div></nav>
+
+<header class="hero" id="hero">
+  <div class="wrap">
+    <div class="mono">September term · enrolments open</div>
+    <h1 id="h1">Clear every term <svg class="m" viewBox="0 0 120 120"><use href="#gz"/></svg><br><span class="dim">one week at a time.</span></h1>
+    <p>Live lectures, PYQ drills and mentors who have cleared the same courses. For IIT Madras BS students at the Qualifier, Foundation and Diploma levels.</p>
+    <div class="ctas"><a class="btn btn-c" href="#">Enrol for Sept term</a><a class="btn-t" href="#">Watch free lectures ›</a></div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="dev laptop" id="laptop">
+      <div class="lid"><div class="scr">
+        <div class="lec">
+          <div class="board">
+            <div class="mono">Statistics II · Week 5</div>
+            <h4>Bayes' theorem</h4>
+            <div class="eq">P(A|B) = <span class="hl">P(B|A)·P(A)</span> / P(B)<small>// what changes once you know B happened?</small></div>
+            <div class="live"><b>LIVE</b><span class="lt">Recording on · notes after class</span></div>
+            <div class="tutor"><svg viewBox="0 0 120 120"><use href="#topperw"/></svg></div>
+          </div>
+          <div class="chat" id="chat">
+            <div class="mono">Class chat</div>
+            <div class="msg"><b>Student</b>Is this on Quiz 2?</div>
+            <div class="msg"><b>Mentor</b>Yes. W5–W8 are on Quiz 2. PYQs are in your dashboard.</div>
+            <div class="msg me"><b>You</b>Can we do one more example?</div>
+            <div class="msg"><b>Mentor</b>Sure, one with medical tests next 👇</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="base"></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap"><p class="say" id="say">The IITM BS term moves fast. Twelve weeks, three exams and four subjects at once. <span class="c">We break it into one plan a week</span> with live classes, PYQs and mentors who have cleared the same course.</p></div>
+</section>
+
+<div class="story" id="story">
+  <div class="wrap pin">
+    <div>
+      <div class="steps">
+        <div class="step on"><div class="mono">01 · Plan</div><h3>Know exactly what this week needs.</h3><p>A blueprint for every week of the term, from W0 to W12, with the quizzes already marked.</p></div>
+        <div class="step"><div class="mono">02 · Learn</div><h3>Learn it live. Or later.</h3><p>Evening classes with mentors who have cleared the course. Every session is recorded.</p></div>
+        <div class="step"><div class="mono">03 · Practise</div><h3>Drill the questions that come back.</h3><p>Past-year questions sorted by topic and week, so you practise what the exam actually asks.</p></div>
+        <div class="step"><div class="mono">04 · Ask</div><h3>Stuck at midnight? Ask GenZie.</h3><p>Your study assistant explains a concept and points you to the right lecture.</p></div>
+      </div>
+      <div class="prog" id="prog"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    </div>
+    <div class="phone"><div class="ps">
+      <div class="sc on">
+        <div class="mono">Week 5 of 12</div><h5>This week</h5>
+        <div class="dl">
+          <div class="dr c"><i>MON</i><div>Live · Maths II<small>7:00 PM</small></div><span class="ok">DONE</span></div>
+          <div class="dr c"><i>TUE</i><div>Live · Stats II<small>Bayes' theorem</small></div><span class="ok">NOW</span></div>
+          <div class="dr l"><i>WED</i><div>PYQ drill<small>20 questions</small></div></div>
+          <div class="dr"><i>THU</i><div>Doubt room<small>6:30 PM</small></div></div>
+          <div class="dr l"><i>SAT</i><div>Weekly mock<small>Quiz 2 pattern</small></div></div>
+          <div class="dr"><i>SUN</i><div>Plan week 6<small>15 min</small></div></div>
+        </div>
+      </div>
+      <div class="sc">
+        <div class="mono">Stats II · W5</div><h5>Live class</h5>
+        <div class="vid"><small>● LIVE</small>P(A|B) = P(B|A)·P(A) / P(B)</div>
+        <div class="dl">
+          <div class="dr"><i>▶</i><div>Lecture 5.2 recording<small>Available after class</small></div></div>
+          <div class="dr"><i>✎</i><div>Class notes<small>PDF · W5</small></div></div>
+          <div class="dr"><i>?</i><div>Ask in doubt room<small>Mentors online</small></div></div>
+        </div>
+      </div>
+      <div class="sc">
+        <div class="mono">PYQs · Stats II</div><h5>Practice</h5>
+        <div class="q"><div class="tg"><span>W5</span><span>BAYES</span><span>QUIZ 2</span></div>Sample question: a test is 90% accurate and 1% of people have the condition. A person tests positive. Which is closest to P(condition | positive)?
+          <div class="op"><b>A</b>90%</div><div class="op r"><b>B</b>About 8%</div><div class="op"><b>C</b>50%</div>
+        </div>
+      </div>
+      <div class="sc">
+        <div class="gzh"><svg viewBox="0 0 120 120"><use href="#gz"/></svg><div><h5>GenZie</h5><div class="mono">Study assistant</div></div></div>
+        <div class="bub u">Why is P(A|B) not the same as P(B|A)?</div>
+        <div class="bub g">Because they condition on different things. P(B|A) asks how often B happens when A is true. P(A|B) flips it around, so it also depends on how common A is.</div>
+        <div class="bub g">This is covered in Lecture 5.2 at 14:20. Want three PYQs on it?</div>
+        <div class="inp">Ask anything…</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="hz" id="hz">
+  <div class="hpin">
+    <div class="wrap hhead"><h2>One path. Every level.</h2><p>From the qualifier to your Diploma projects, pick the level you're at and the exam you're preparing for.</p></div>
+    <div class="track" id="track">
+      <div class="lv"><svg class="mm" viewBox="0 0 120 120"><use href="#spark"/></svg><div class="mono">Level 0</div><h3>Qualifier</h3><p>Four subjects and one exam to get into the degree. Fresh and reattempt batches.</p><ul><li>Maths</li><li>Stats</li><li>CT</li><li>English</li></ul></div>
+      <div class="lv c"><svg class="mm" viewBox="0 0 120 120"><use href="#gzw"/></svg><div class="mono">Level 1</div><h3>Foundation</h3><p>Quiz 1, Quiz 2 and End Term batches, with earlier weeks as add-ons.</p><ul><li>Maths I · II</li><li>Stats I · II</li><li>CT</li><li>English I · II</li><li>Python</li></ul></div>
+      <div class="lv k"><svg class="mm" viewBox="0 0 120 120"><use href="#topperw"/></svg><div class="mono">Level 2</div><h3>Diploma</h3><p>Programming and data science, with OPPE practice for Python and Java.</p><ul><li>MLF</li><li>MLT</li><li>MLP</li><li>TDS</li><li>Java</li></ul></div>
+      <div class="lv"><svg class="mm" viewBox="0 0 120 120"><use href="#doodle"/></svg><div class="mono">Level 2+</div><h3>Projects</h3><p>Guidance for Diploma projects, from idea to viva.</p><ul><li>MLP project</li><li>App dev</li><li>BDM</li></ul></div>
+      <div class="lv k" style="justify-content:center"><div class="mono">Next step</div><h3>Find your batch.</h3><p>Pick your level, exam and subjects. Bundle discounts apply from two subjects.</p><a class="btn btn-c" style="margin-top:26px;align-self:start" href="#">Choose subjects</a></div>
+      <div style="flex:none;width:24px"></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap facts">
+    <div class="fact"><b>12</b><span>weeks in a term, each with its own plan.</span></div>
+    <div class="fact"><b>3</b><span>exams a term: Quiz 1, Quiz 2 and End Term.</span></div>
+    <div class="fact"><b><em>1</em></b><span>dashboard for every subject you take.</span></div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap qt">
+    <div class="mono" style="margin-bottom:26px">From our students</div>
+    <blockquote id="qq">“The reattempt batch was a game changer. The mock tests were exactly like the real exam pattern.”</blockquote>
+    <div class="who" id="qw">Aryan Sharma · Cleared the Qualifier</div>
+    <div class="qdots" id="qd"></div>
+  </div>
+</section>
+
+<footer class="fin">
+  <div class="wrap">
+    <h2>Start week 0.</h2>
+    <p>September term enrolments are open. Watch a free lecture first, then pick your subjects.</p>
+    <div class="ctas" style="opacity:1"><a class="btn btn-c" href="#">Enrol for Sept term</a><a class="btn-t" href="#">Talk to support ›</a></div>
+    <div class="crew"><svg viewBox="0 0 120 120"><use href="#spark"/></svg><svg viewBox="0 0 120 120"><use href="#gzw"/></svg><svg viewBox="0 0 120 120"><use href="#topperw"/></svg><svg viewBox="0 0 120 120"><use href="#doodle"/></svg></div>
+  </div>
+  <div class="foot"><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%"><span>© 2026 Gen-Z IITian · Independent platform, not the official IIT Madras programme.</span><span>Privacy · Terms · Refunds</span></div></div>
+</footer>
+
+<span class="tag">CONCEPT H · CINEMATIC</span>
+
+<script>
+// hero words
+const h1=document.getElementById('h1');
+(function split(el){[...el.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(t);else{const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)}});n.replaceWith(f)}else if(n.tagName==='svg'){const s=document.createElement('span');s.className='w';n.replaceWith(s);s.append(n)}else split(n)})})(h1);
+h1.querySelectorAll('.w').forEach((w,i)=>w.style.transitionDelay=i*70+'ms');
+requestAnimationFrame(()=>setTimeout(()=>document.getElementById('hero').classList.add('go'),60));
+
+// scroll text
+const say=document.getElementById('say');
+(function(){const out=[];say.childNodes.forEach(n=>{const cls=n.nodeType===1?n.className:'';(n.textContent).split(/(\s+)/).forEach(t=>{if(!t)return;out.push(/^\s+$/.test(t)?t:`<span class="${cls}">${t}</span>`)})});say.innerHTML=out.join('')})();
+const words=[...say.querySelectorAll('span')];
+
+const chat=[...document.querySelectorAll('#chat .msg')];
+const story=document.getElementById('story'),steps=[...document.querySelectorAll('.step')],scs=[...document.querySelectorAll('.sc')],pb=[...document.querySelectorAll('#prog b')];
+const hz=document.getElementById('hz'),track=document.getElementById('track');
+const laptop=document.getElementById('laptop');
+function sizeHz(){hz.style.height=(track.scrollWidth-innerWidth+innerHeight)+'px'}
+sizeHz();addEventListener('resize',sizeHz);
+let cur=-1;
+function tick(){
+  const vh=innerHeight,y=scrollY;
+  // laptop tilt
+  const r=laptop.getBoundingClientRect();const t=Math.min(1,Math.max(0,1-(r.top-vh*.15)/(vh*.7)));
+  laptop.style.setProperty('--rx',(24*(1-t)).toFixed(2)+'deg');laptop.style.setProperty('--sc',(.9+.1*t).toFixed(3));
+  chat.forEach((m,i)=>m.classList.toggle('in',t>.35+i*.15));
+  // words
+  const sr=say.getBoundingClientRect();const p=Math.min(1,Math.max(0,(vh*.8-sr.top)/(sr.height+vh*.35)));
+  const n=Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n));
+  // story
+  const st=story.getBoundingClientRect();const sp=Math.min(.9999,Math.max(0,-st.top/(st.height-vh)));
+  const k=Math.floor(sp*4);
+  if(k!==cur){cur=k;steps.forEach((s,i)=>s.classList.toggle('on',i===k));scs.forEach((s,i)=>s.classList.toggle('on',i===k))}
+  pb.forEach((b,i)=>b.style.width=Math.min(100,Math.max(0,(sp*4-i)*100))+'%');
+  // horizontal
+  const hr=hz.getBoundingClientRect();const hp=Math.min(1,Math.max(0,-hr.top/(hr.height-vh)));
+  track.style.transform=`translateX(${-hp*(track.scrollWidth-innerWidth)}px)`;
+}
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick()})},{passive:true});tick();
+
+// quotes (from current site content)
+const Q=[['The reattempt batch was a game changer. The mock tests were exactly like the real exam pattern.','Aryan Sharma · Cleared the Qualifier'],
+['Maths 2 concepts were tough, but the Foundation course simplified everything. The doubt sessions helped a lot.','Priya Patel · Foundation, Maths II'],
+['I am pursuing the Diploma now, and Gen-Z IITian has been with me since day one. Best notes and community.','Rohan Das · Diploma student'],
+['The instructors explain everything so clearly. My GPA improved significantly after joining.','Vikram Singh · Foundation, Maths II']];
+const qq=document.getElementById('qq'),qw=document.getElementById('qw'),qd=document.getElementById('qd');let qi=0,qt;
+qd.innerHTML=Q.map((_,i)=>`<button aria-label="Quote ${i+1}" class="${i?'':'on'}"></button>`).join('');
+function showQ(i){qi=i;qq.style.opacity=qw.style.opacity=0;setTimeout(()=>{qq.textContent='“'+Q[i][0]+'”';qw.textContent=Q[i][1];qq.style.opacity=qw.style.opacity=1},350);[...qd.children].forEach((b,j)=>b.classList.toggle('on',j===i));clearTimeout(qt);qt=setTimeout(()=>showQ((qi+1)%Q.length),6000)}
+[...qd.children].forEach((b,i)=>b.onclick=()=>showQ(i));qt=setTimeout(()=>showQ(1),6000);
+</script>
+</body>
+</html>

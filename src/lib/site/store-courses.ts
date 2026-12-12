@@ -59,8 +59,12 @@ export function offeringToRow(o: any): StoreCourseRow {
 
 /** Bundle offering -> website bundle row. */
 export function bundleToRow(b: any): StoreCourseRow {
-  const t = tiers(b)
-  const fixed = t.length > 0
+  const fixed = b.allowIndividualPurchase === false
+  const t = fixed ? tiers({
+    ...b,
+    hasRecorded: Number(b.recordedDiscountPrice ?? b.recordedOriginalPrice) > 0,
+    hasLive: Number(b.liveDiscountPrice ?? b.liveOriginalPrice) > 0,
+  }) : []
   let perCourse: Record<string, number> = {}
   try { for (const x of JSON.parse(b.coursePrices || '[]')) if (x?.courseId) perCourse[x.courseId] = Number(x.price) || 0 } catch { /* ignore bad JSON */ }
   const members = (b.courses || []).map((m: any) => ({
@@ -88,7 +92,7 @@ export function bundleToRow(b: any): StoreCourseRow {
     isBundle: true,
     isFixedBundle: fixed,
     bundleCourses: members,
-    pricing_options: fixed ? t.map((x) => ({ name: x.name, price: x.price, type: x.type })) : [],
+    pricing_options: t.map((x) => ({ name: x.name, price: x.price, type: x.type })),
     bundleDiscountPrice: null,
     bundleDiscountAmount: null,
     who: '',

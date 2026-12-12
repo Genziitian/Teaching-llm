@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from '@/landing/shims/router';
 import {
   ArrowRight,
@@ -11,15 +11,18 @@ import {
   Clock,
   Laptop,
   MapPin,
+  ShieldCheck,
   Wallet,
 } from 'lucide-react';
+import { Mascot, MascotSprite, type MascotName } from '@/landing/home-v3/Mascots';
+import { Frame, useReveal } from '@/landing/home-v3/HomeV3';
+import s from '@/landing/home-v3/home-v3.module.css';
+import c from './careers.module.css';
 import { useAuth } from '@/landing/context/AuthContext';
 import type { CareersRole } from '@/components/storefront/native/CareersTypes';
 
 /* ---------------------------------------------------------------------------
- * Careers — editorial / professional layout.
- * Uses the site font and colours: light
- * background, hairline rules, serif display type, one restrained accent.
+ * Careers, in the home page style: coloured frames, paper canvases, Fraunces headlines, mascots.
  * Apply flow: login gate, pending-role resume, then /careers/apply/:role for every open role.
  * ------------------------------------------------------------------------- */
 
@@ -66,18 +69,6 @@ function toLandingRoles(value: unknown): LandingRole[] | null {
     }));
 }
 
-const C = {
-  paper: '#fbfbfd',
-  card: '#ffffff',
-  ink: '#0b1120',
-  muted: '#5b6472',
-  faint: '#8a919c',
-  rule: '#e5e7eb',
-  accent: '#2563eb',
-  accentSoft: '#eff6ff',
-  good: '#166534',
-};
-
 const testimonials = [
   {
     name: 'Vaibhav',
@@ -99,6 +90,24 @@ const testimonials = [
   },
 ];
 
+const WHY: { title: string; body: string; mascot: MascotName }[] = [
+  {
+    title: 'A culture where ideas matter',
+    body: 'Flexible working hours, creative freedom in how you teach, and a peer-driven team that pushes you to do your best work.',
+    mascot: 'spark',
+  },
+  {
+    title: 'Experience that bridges theory and practice',
+    body: 'Teaching the syllabus you studied makes your own foundations stronger, and adds real weight to your résumé.',
+    mascot: 'topper',
+  },
+  {
+    title: 'Remote, on your schedule',
+    body: 'Every role is part-time and online. Fit the work around your own classes and exams.',
+    mascot: 'doodle',
+  },
+];
+
 const steps = [
   { title: 'Apply', body: 'Complete the role-specific application. Sign-in is required so you can follow its progress.' },
   { title: 'Review', body: 'Our team reads every application and may reach out for clarifications.' },
@@ -106,36 +115,16 @@ const steps = [
   { title: 'Decision', body: 'The outcome appears in your application tracker as soon as it is recorded.' },
 ];
 
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: C.accent }}>
-      {children}
-    </p>
-  );
-}
-
-function SectionTitle({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) {
-  return (
-    <div className="max-w-2xl">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="careers-serif mt-3 text-3xl sm:text-[2.35rem] leading-[1.15] font-medium" style={{ color: C.ink }}>
-        {title}
-      </h2>
-      {lead && (
-        <p className="mt-4 text-[15px] leading-relaxed" style={{ color: C.muted }}>
-          {lead}
-        </p>
-      )}
-    </div>
-  );
+function H4({ children }: { children: ReactNode }) {
+  return <h4 className={c.h4}>{children}</h4>;
 }
 
 function Bullets({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="mt-3 space-y-2.5">
+    <ul className={c.bullets}>
       {items.map((it, i) => (
-        <li key={i} className="flex gap-3 text-[15px] leading-relaxed" style={{ color: C.ink }}>
-          <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full" style={{ background: C.faint }} />
+        <li key={i}>
+          <span className={c.dot} />
           <span>{it}</span>
         </li>
       ))}
@@ -145,10 +134,10 @@ function Bullets({ items }: { items: ReactNode[] }) {
 
 function Perks({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="mt-3 space-y-2.5">
+    <ul className={c.bullets}>
       {items.map((it, i) => (
-        <li key={i} className="flex gap-3 text-[15px] leading-relaxed" style={{ color: C.ink }}>
-          <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: C.good }} strokeWidth={2.5} />
+        <li key={i}>
+          <Check size={16} strokeWidth={3} className={c.tick} />
           <span>{it}</span>
         </li>
       ))}
@@ -156,25 +145,13 @@ function Perks({ items }: { items: ReactNode[] }) {
   );
 }
 
-function H4({ children }: { children: ReactNode }) {
-  return (
-    <h4 className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] first:mt-0" style={{ color: C.faint }}>
-      {children}
-    </h4>
-  );
-}
-
 function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 py-3.5" style={{ borderTop: `1px solid ${C.rule}` }}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.faint }} />
+    <div className={c.fact}>
+      <Icon size={16} />
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: C.faint }}>
-          {label}
-        </div>
-        <div className="mt-0.5 text-sm font-medium" style={{ color: C.ink }}>
-          {value}
-        </div>
+        <span>{label}</span>
+        <b>{value}</b>
       </div>
     </div>
   );
@@ -185,6 +162,7 @@ export default function Careers() {
   const navigate = useNavigate();
   const [open, setOpen] = useState<RoleId | null>(null);
   const [roles, setRoles] = useState<LandingRole[]>(FALLBACK_ROLES);
+  useReveal();
 
   // Load the open roles managed at /manage/careers; keep the fallback on error.
   useEffect(() => {
@@ -239,310 +217,203 @@ export default function Careers() {
   };
 
 
-  return (
-    <div className="careers-ui" style={{ background: C.paper, color: C.ink }}>
-      {/* ───────────── Hero ───────────── */}
-      <section style={{ borderBottom: `1px solid #d6e4ff`, background: '#e8f0ff' }}>
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-          <div>
-            <Eyebrow>Careers at GenZ IITian</Eyebrow>
-            <h1
-              className="careers-serif mt-5 text-[2.6rem] leading-[1.06] font-medium sm:text-6xl"
-              style={{ color: C.ink }}
-            >
-              Teach what you've mastered.
-              <br />
-              <span style={{ color: C.accent }}>Build what's next.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed sm:text-[17px]" style={{ color: C.muted }}>
-              We're a student-built learning platform for the IIT Madras BS community. Join as a tutor or campus
-              leader — work remotely, on your own schedule, and graduate with experience that stands out.
-            </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#openings"
-                className="inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:opacity-90"
-                style={{ background: C.accent }}
-              >
-                View open roles <ArrowRight className="h-4 w-4" />
-              </a>
-              <Link
-                to="/careers/track"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-[#f3f1ea]"
-                style={{ border: `1px solid ${C.rule}`, color: C.ink }}
-              >
-                <ClipboardList className="h-4 w-4" /> Track my application
-              </Link>
-            </div>
-          </div>
+  const roleCount = `${roles.length} open ${roles.length === 1 ? 'role' : 'roles'}`;
 
-          {/* Roles summary */}
-          <aside className="rounded-lg bg-white" style={{ border: `1px solid ${C.rule}` }}>
-            <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: `1px solid ${C.rule}` }}>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: C.faint }}>
-                Now hiring
-              </span>
-              <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: C.good }}>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: '#22c55e' }} /> {roles.length} open {roles.length === 1 ? 'role' : 'roles'}
-              </span>
-            </div>
-            {roles.map((r, i) => (
-              <button
-                key={r.id}
-                onClick={() => focusRole(r.id)}
-                className="group flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-[#faf9f6]"
-                style={i > 0 ? { borderTop: `1px solid ${C.rule}` } : undefined}
-              >
-                <div>
-                  <div className="text-[15px] font-semibold" style={{ color: C.ink }}>
-                    {r.title}
-                  </div>
-                  <div className="mt-1 text-[13px]" style={{ color: C.muted }}>
-                    {r.comp ? `${r.comp} · Remote` : 'Remote'}
-                  </div>
-                </div>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  style={{ color: C.faint }}
-                />
-              </button>
-            ))}
-          </aside>
+  return (
+    <div className={`${s.page} ${c.cr}`}>
+      <MascotSprite />
+
+      {/* ───────────── Hero ───────────── */}
+      <Frame tone="cobalt" next={{ label: 'Open roles', tone: 'lime', href: '#openings' }}>
+        <div className={s.hero}>
+          <span className={c.badge}>
+            <i /> Careers at Gen-Z IITian · {roleCount}
+          </span>
+          <h1 className={`${s.h1} ${c.h1}`}>
+            Teach what you&apos;ve <Mascot name="topper" className={s.inline} /> mastered. Build what&apos;s{' '}
+            <span className={c.hl}>next.</span>
+          </h1>
+          <p className={s.lead}>
+            We&apos;re a student-built learning platform for the IIT Madras BS community. Join as a tutor or campus
+            leader, work remotely on your own schedule, and graduate with experience that stands out.
+          </p>
+          <div className={s.ctas}>
+            <a href="#openings" className={`${s.pill} ${s.pillLime} ${s.pillLg}`}>
+              View open roles <ArrowRight size={16} />
+            </a>
+            <Link to="/careers/track" className={`${s.pill} ${s.pillLg}`}>
+              <ClipboardList size={16} /> Track my application
+            </Link>
+          </div>
+          <dl className={s.proof}>
+            <div><dd>{roles.length}</dd><dt>open {roles.length === 1 ? 'role' : 'roles'}</dt></div>
+            <div><dd>100%</dd><dt>remote</dt></div>
+            <div><dd>Part-time</dd><dt>flexible hours</dt></div>
+            <div><dd>Paid</dd><dt>stipends for tutors</dt></div>
+          </dl>
         </div>
-      </section>
+      </Frame>
 
       {/* ───────────── Open roles ───────────── */}
-      <section id="openings" className="scroll-mt-24" style={{ background: '#ffffff' }}>
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <SectionTitle
-            eyebrow="Open roles"
-            title="Find where you fit"
-            lead={`${roles.length === 2 ? 'Both roles are' : roles.length === 1 ? 'This role is' : 'All roles are'} remote and flexible. Open a role to read the full brief before you apply.`}
-          />
+      <Frame id="openings" tone="lime" next={{ label: 'Why work with us', tone: 'coral', href: '#why' }}>
+        <div className={s.reveal}>
+          <div className={c.head}>
+            <span className={s.kicker}>Open roles</span>
+            <h2 className={s.h2}>Find where you fit.</h2>
+            <p className={s.sub}>
+              {roles.length === 2 ? 'Both roles are' : roles.length === 1 ? 'This role is' : 'All roles are'} remote and
+              flexible. Open a role to read the full brief before you apply.
+            </p>
+          </div>
 
-          <div className="mt-10 overflow-hidden rounded-lg bg-white" style={{ border: `1px solid ${C.rule}` }}>
-            {roles.length === 0 && (
-              <p className="px-5 py-6 text-[15px] leading-relaxed sm:px-8 sm:py-7" style={{ color: C.muted }}>
-                There are no open roles right now. Please check back soon.
-              </p>
-            )}
+          {roles.length === 0 && (
+            <div className={c.empty}>
+              <Mascot name="doodle" size={64} />
+              <b>No open roles right now.</b>
+              <p>Please check back soon.</p>
+            </div>
+          )}
+
+          <div className={c.roles}>
             {roles.map((r, i) => {
               const isOpen = open === r.id;
               return (
-                <div
-                  key={r.id}
-                  id={`role-${r.id}`}
-                  className="scroll-mt-24"
-                  style={i > 0 ? { borderTop: `1px solid ${C.rule}` } : undefined}
-                >
-                  <button
-                    onClick={() => setOpen(isOpen ? null : r.id)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-start justify-between gap-4 px-5 py-6 text-left transition-colors hover:bg-[#fcfbf8] sm:px-8 sm:py-7"
-                  >
-                    <div className="min-w-0">
-                      <h3 className="careers-serif text-2xl font-medium sm:text-[1.75rem]" style={{ color: C.ink }}>
-                        {r.title}
-                      </h3>
-                      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed" style={{ color: C.muted }}>
-                        {r.summary}
-                      </p>
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" style={{ color: C.muted }}>
-                        {r.tags.map(t => (
-                          <span key={t} className="inline-flex items-center gap-1.5">
-                            <span className="h-1 w-1 rounded-full" style={{ background: C.faint }} />
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <ChevronDown
-                      className={`mt-2 h-5 w-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                      style={{ color: C.faint }}
-                    />
+                <article key={r.id} id={`role-${r.id}`} className={`${c.role} ${isOpen ? c.roleOpen : ''}`}>
+                  <button type="button" className={c.roleHead} onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen}>
+                    <span className={`${c.roleIcon} ${c[`ri${i % 3}`]}`}>
+                      <Mascot name={(['topper', 'gz', 'spark'] as MascotName[])[i % 3]} size={40} />
+                    </span>
+                    <span className={c.roleMain}>
+                      <h3>{r.title}</h3>
+                      <p>{r.summary}</p>
+                      <span className={c.tags}>
+                        {r.tags.map((t) => <span key={t}>{t}</span>)}
+                        {r.comp && <span className={c.comp}><Wallet size={13} /> {r.comp}</span>}
+                      </span>
+                    </span>
+                    <span className={c.roleToggle}>
+                      {isOpen ? 'Close' : 'Read the brief'}
+                      <ChevronDown size={18} />
+                    </span>
                   </button>
 
                   {isOpen && (
-                    <div style={{ borderTop: `1px solid ${C.rule}`, background: '#f5f8ff' }}>
-                      <div className="grid gap-10 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[1fr_300px]">
-                        <div className="max-w-2xl">
-                          {r.id === 'tutor' ? (
-                            <TutorBrief />
-                          ) : r.id === 'campus-leader' ? (
-                            <LeaderBrief />
-                          ) : (
-                            <GenericBrief summary={r.summary} />
-                          )}
-                        </div>
-
-                        <div className="lg:sticky lg:top-24 lg:self-start">
-                          <div className="rounded-lg bg-white p-5" style={{ border: `1px solid ${C.rule}` }}>
-                            <div className="pb-1 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: C.faint }}>
-                              At a glance
-                            </div>
-                            <Fact icon={Clock} label="Commitment" value="Part-time, flexible hours" />
-                            <Fact icon={MapPin} label="Location" value="Remote" />
-                            {r.comp && <Fact icon={Wallet} label="Compensation" value={r.comp} />}
-                            {r.id === 'tutor' && <Fact icon={Laptop} label="Setup" value="Laptop, pen tablet, mic, stable internet" />}
-                            <button
-                              onClick={() => handleApply(r.id)}
-                              className="mt-4 flex w-full items-center justify-center gap-2 rounded-md px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                              style={{ background: C.accent }}
-                            >
-                              Apply for this role <ArrowRight className="h-4 w-4" />
-                            </button>
-                            <Link
-                              to="/careers/track"
-                              className="mt-3 block text-center text-[13px] font-medium underline-offset-4 hover:underline"
-                              style={{ color: C.muted }}
-                            >
-                              Already applied? Track your application
-                            </Link>
-                            {r.id === 'campus-leader' && (
-                              <a
-                                href="https://forms.gle/bQL5p6Bb9zX3pk2n8"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-2 block text-center text-[13px] underline-offset-4 hover:underline"
-                                style={{ color: C.faint }}
-                              >
-                                Prefer a form? Open Google Form
-                              </a>
-                            )}
-                          </div>
-                        </div>
+                    <div className={c.brief}>
+                      <div className={c.briefBody}>
+                        {r.id === 'tutor' ? <TutorBrief /> : r.id === 'campus-leader' ? <LeaderBrief /> : <GenericBrief summary={r.summary} />}
                       </div>
+                      <aside className={c.glance}>
+                        <span className={c.glanceLabel}>At a glance</span>
+                        <Fact icon={Clock} label="Commitment" value="Part-time, flexible hours" />
+                        <Fact icon={MapPin} label="Location" value="Remote" />
+                        {r.comp && <Fact icon={Wallet} label="Compensation" value={r.comp} />}
+                        {r.id === 'tutor' && <Fact icon={Laptop} label="Setup" value="Laptop, pen tablet, mic, stable internet" />}
+                        <button type="button" onClick={() => handleApply(r.id)} className={`${s.pill} ${s.pillLime} ${s.pillFull} ${c.apply}`}>
+                          Apply for this role <ArrowRight size={16} />
+                        </button>
+                        <Link to="/careers/track" className={c.glanceLink}>
+                          Already applied? Track your application
+                        </Link>
+                        {r.id === 'campus-leader' && (
+                          <a href="https://forms.gle/bQL5p6Bb9zX3pk2n8" target="_blank" rel="noopener noreferrer" className={c.glanceLink}>
+                            Prefer a form? Open Google Form
+                          </a>
+                        )}
+                      </aside>
                     </div>
                   )}
-                </div>
+                </article>
               );
             })}
           </div>
         </div>
-      </section>
+      </Frame>
 
       {/* ───────────── Why us ───────────── */}
-      <section style={{ borderTop: `1px solid #fde4c8`, borderBottom: `1px solid #fde4c8`, background: '#fff4e6' }}>
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <SectionTitle eyebrow="Why GenZ IITian" title="Work that compounds for your career" />
-          <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-0">
-            <div className="md:pr-12">
-              <div className="careers-serif text-5xl font-medium" style={{ color: '#fdba74' }}>01</div>
-              <h3 className="mt-4 text-lg font-semibold" style={{ color: C.ink }}>A culture where ideas matter</h3>
-              <p className="mt-3 text-[15px] leading-relaxed" style={{ color: C.muted }}>
-                Flexible working hours, creative freedom in how you teach, and a peer-driven environment that pushes
-                you to do your best work.
-              </p>
-            </div>
-            <div className="md:pl-12 md:border-l" style={{ borderColor: C.rule }}>
-              <div className="careers-serif text-5xl font-medium" style={{ color: '#fdba74' }}>02</div>
-              <h3 className="mt-4 text-lg font-semibold" style={{ color: C.ink }}>Internships that bridge theory and practice</h3>
-              <p className="mt-3 text-[15px] leading-relaxed" style={{ color: C.muted }}>
-                Teaching solidifies your own foundations while building a professional network and adding real weight
-                to your résumé.
-              </p>
-            </div>
+      <Frame id="why" tone="coral" next={{ label: 'How hiring works', tone: 'ink', href: '#process' }}>
+        <div className={s.reveal}>
+          <div className={c.head}>
+            <span className={s.kicker}>Why Gen-Z IITian</span>
+            <h2 className={s.h2}>Work that compounds for your career.</h2>
+          </div>
+          <div className={c.why}>
+            {WHY.map((w, i) => (
+              <div key={w.title} className={`${s.card} ${s.note} ${c.whyCard}`} style={{ '--tilt': `${[-1.4, 1, -0.6][i]}deg` } as CSSProperties}>
+                <Mascot name={w.mascot} size={52} className={s.hop} />
+                <b>{w.title}</b>
+                <p>{w.body}</p>
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      </Frame>
 
       {/* ───────────── Process ───────────── */}
-      <section style={{ background: '#e9f9ef' }}>
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <SectionTitle eyebrow="How it works" title="A clear, trackable hiring process" />
-          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-            {steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="relative lg:px-6 lg:first:pl-0 lg:last:pr-0"
-                style={i > 0 ? { borderLeft: undefined } : undefined}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold"
-                    style={{ background: C.accentSoft, color: C.accent }}
-                  >
-                    {i + 1}
-                  </span>
-                  {i < steps.length - 1 && (
-                    <span className="hidden h-px flex-1 lg:block" style={{ background: C.rule }} />
-                  )}
-                </div>
-                <h3 className="mt-4 text-base font-semibold" style={{ color: C.ink }}>{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: C.muted }}>{s.body}</p>
+      <Frame id="process" tone="ink" next={{ label: 'Tutor voices', tone: 'cobalt', href: '#voices' }}>
+        <div className={s.reveal}>
+          <div className={c.head}>
+            <span className={s.kicker}>How it works</span>
+            <h2 className={s.h2}>A clear, trackable hiring process.</h2>
+            <p className={s.sub}>Sign in once, apply, and watch every step in your application tracker.</p>
+          </div>
+          <ol className={c.steps}>
+            {steps.map((st, i) => (
+              <li key={st.title}>
+                <span className={c.stepNum}>{i + 1}</span>
+                <h3>{st.title}</h3>
+                <p>{st.body}</p>
               </li>
             ))}
           </ol>
         </div>
-      </section>
+      </Frame>
 
       {/* ───────────── Voices ───────────── */}
-      <section style={{ borderTop: `1px solid #ead9ff`, background: '#f4ecff' }}>
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <SectionTitle eyebrow="Tutor voices" title="What our tutors say" />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {testimonials.map(t => (
-              <figure key={t.name} className="flex flex-col justify-between rounded-lg p-6" style={{ border: `1px solid #ead9ff`, background: '#ffffff' }}>
-                <blockquote className="careers-serif text-[1.15rem] leading-[1.55]" style={{ color: C.ink }}>
-                  “{t.quote}”
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  <span
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold"
-                    style={{ background: C.accentSoft, color: C.accent }}
-                  >
-                    {t.name[0]}
-                  </span>
+      <Frame id="voices" tone="cobalt" next={{ label: 'Track or verify', tone: 'ink', href: '#track' }}>
+        <div className={s.reveal}>
+          <div className={c.head}>
+            <span className={s.kicker}>Tutor voices</span>
+            <h2 className={s.h2}>What our tutors say.</h2>
+          </div>
+          <div className={c.voices}>
+            {testimonials.map((t, i) => (
+              <figure key={t.name} className={c.voice} style={{ '--tilt': `${[-1, 0.8, -0.5][i % 3]}deg` } as CSSProperties}>
+                <blockquote>“{t.quote}”</blockquote>
+                <figcaption>
+                  <span className={c.av}>{t.name[0]}</span>
                   <span>
-                    <span className="block text-sm font-semibold" style={{ color: C.ink }}>{t.name}</span>
-                    <span className="block text-xs" style={{ color: C.muted }}>{t.role}</span>
+                    <b>{t.name}</b>
+                    <small>{t.role}</small>
                   </span>
                 </figcaption>
               </figure>
             ))}
           </div>
         </div>
-      </section>
+      </Frame>
 
       {/* ───────────── Track + Recruiters ───────────── */}
-      <section style={{ borderTop: `1px solid #d6e4ff`, background: '#e8f0ff' }}>
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-lg p-8" style={{ background: C.ink, color: '#fff' }}>
-            <div>
-              <ClipboardList className="h-6 w-6" style={{ color: '#9fb2f2' }} />
-              <h3 className="careers-serif mt-5 text-2xl font-medium">Already applied?</h3>
-              <p className="mt-3 text-[15px] leading-relaxed" style={{ color: '#b9c0cc' }}>
-                Follow your application's status and add extra notes, links or subjects to strengthen it.
-              </p>
-            </div>
-            <Link
-              to="/careers/track"
-              className="mt-8 inline-flex w-fit items-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-90"
-              style={{ color: C.ink }}
-            >
-              Track my application <ArrowRight className="h-4 w-4" />
+      <Frame id="track" tone="ink" last>
+        <div className={`${c.duo} ${s.reveal}`}>
+          <div className={`${c.duoCard} ${c.duoDark}`}>
+            <Mascot name="gz" size={56} className={c.duoMascot} />
+            <h3>Already applied?</h3>
+            <p>Follow your application&apos;s status and add extra notes, links or subjects to strengthen it.</p>
+            <Link to="/careers/track" className={`${s.pill} ${s.pillLime}`}>
+              Track my application <ArrowRight size={16} />
             </Link>
           </div>
-
-          <div className="flex flex-col justify-between rounded-lg bg-white p-8" style={{ border: `1px solid ${C.rule}` }}>
-            <div>
-              <Eyebrow>For recruiters</Eyebrow>
-              <h3 className="careers-serif mt-4 text-2xl font-medium" style={{ color: C.ink }}>Verify a candidate</h3>
-              <p className="mt-3 text-[15px] leading-relaxed" style={{ color: C.muted }}>
-                Validate career histories, contract durations and department roles against our secure ledger of
-                authenticated digital records.
-              </p>
-            </div>
-            <Link
-              to="/verify"
-              className="mt-8 inline-flex w-fit items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
-              style={{ color: C.accent }}
-            >
-              Open recruiter portal <ArrowUpRight className="h-4 w-4" />
+          <div className={c.duoCard}>
+            <span className={c.duoIcon}><ShieldCheck size={26} /></span>
+            <span className={s.kicker}>For recruiters</span>
+            <h3>Verify a candidate</h3>
+            <p>Check career histories, contract durations and department roles against our record of verified certificates.</p>
+            <Link to="/verify" className={`${s.pill} ${s.pillInk}`}>
+              Open recruiter portal <ArrowUpRight size={16} />
             </Link>
           </div>
         </div>
-      </section>
+      </Frame>
     </div>
   );
 }
@@ -552,7 +423,7 @@ export default function Careers() {
 function GenericBrief({ summary }: { summary: string }) {
   return (
     <div>
-      <p className="text-base leading-relaxed" style={{ color: C.ink }}>
+      <p className={c.lede}>
         {summary || 'Open the application to share your details and experience for this role.'}
       </p>
     </div>
@@ -562,7 +433,7 @@ function GenericBrief({ summary }: { summary: string }) {
 function TutorBrief() {
   return (
     <div>
-      <p className="text-base leading-relaxed" style={{ color: C.ink }}>
+      <p className={c.lede}>
         Are you passionate about educating peers and simplifying tough subjects? We're looking for dedicated Subject
         Tutors to guide students towards academic excellence. Share your knowledge, earn while you learn, and build a
         stellar profile.
@@ -596,14 +467,13 @@ function TutorBrief() {
         ]}
       />
 
-      <p className="mt-8 text-sm" style={{ color: C.muted }}>
+      <p className={c.para}>
         Want to see how we teach?{' '}
         <a
           href="https://www.youtube.com/@Gen-ZIITian/videos"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold underline underline-offset-4"
-          style={{ color: C.accent }}
+          className={c.inlineLink}
         >
           Watch our videos on YouTube
         </a>
@@ -616,11 +486,11 @@ function TutorBrief() {
 function LeaderBrief() {
   return (
     <div>
-      <p className="text-base leading-relaxed" style={{ color: C.ink }}>
+      <p className={c.lede}>
         Do you own or manage an <strong>IIT Madras BS Degree</strong> WhatsApp, Telegram, Discord or other student
         community? If yes, we'd love to work with you.
       </p>
-      <p className="mt-4 text-[15px] leading-relaxed" style={{ color: C.muted }}>
+      <p className={c.para}>
         At GenZ IITian we're building a unified ecosystem for IIT Madras BS students through high-quality resources,
         mentorship and community-driven initiatives. Instead of communities working in isolation, we believe they can
         grow together while continuing to serve students independently. So far we've launched:

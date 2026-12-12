@@ -98,7 +98,7 @@ function Sparkle({ size = 24 }: { size?: number }) {
   )
 }
 
-export default function GenieWidget({ userRole, userName }: { userRole: string; userName?: string }) {
+export default function GenieWidget({ userRole, userName, hideLauncher = false }: { userRole: string; userName?: string; hideLauncher?: boolean }) {
   const pathname = usePathname() || ''
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
@@ -253,14 +253,14 @@ export default function GenieWidget({ userRole, userName }: { userRole: string; 
 
   // One-time hello bubble
   useEffect(() => {
-    if (!mounted || open || hiddenRole || isNative) return
+    if (!mounted || open || hiddenRole || isNative || hideLauncher) return
     let seen = false
     try { seen = localStorage.getItem(HELLO_KEY) === '1' } catch {}
     if (seen) return
     const show = window.setTimeout(() => setHello(true), 2500)
     const hide = window.setTimeout(() => dismissHello(), 2500 + 9000)
     return () => { window.clearTimeout(show); window.clearTimeout(hide) }
-  }, [mounted, open, hiddenRole, isNative]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mounted, open, hiddenRole, isNative, hideLauncher]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function dismissHello() {
     setHello(false)
@@ -747,7 +747,7 @@ export default function GenieWidget({ userRole, userName }: { userRole: string; 
         </div>
       )}
 
-      {!open && hello && (
+      {!hideLauncher && !open && hello && (
         <div className="genie-hello" role="status">
           <button type="button" className="genie-hello-x" onClick={dismissHello} aria-label="Dismiss">×</button>
           <div className="genie-hello-t">{UI.hello.en}</div>
@@ -755,7 +755,7 @@ export default function GenieWidget({ userRole, userName }: { userRole: string; 
         </div>
       )}
 
-      <button
+      {!hideLauncher && <button
         type="button"
         className="genie-fab"
         onClick={() => { setOpen(o => !o); if (hello) dismissHello() }}
@@ -766,7 +766,7 @@ export default function GenieWidget({ userRole, userName }: { userRole: string; 
           ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="6 9 12 15 18 9" /></svg>
           : <Sparkle size={24} />}
         {!open && <span className="genie-fab-label">Ask GenZie</span>}
-      </button>
+      </button>}
     </>
   )
 }
@@ -864,4 +864,44 @@ body:has(.gz-notif,.modal-overlay,.manager-profile-overlay,[aria-modal="true"],[
   .genie-hello{right:16px;bottom:calc(138px + max(env(safe-area-inset-bottom,0px),var(--android-nav-bottom,0px)))}
 }
 @media (prefers-reduced-motion:reduce){.genie-panel,.genie-hello,.genie-fab{animation:none;transition:none}}
+/* ---------- Dashboard v2 look: bigger panel, home-page mascot, Fraunces, lime and ink ---------- */
+body:has([data-dashboard-v2]) .genie-panel{right:20px;bottom:20px;width:460px;height:min(760px,calc(100dvh - 40px));border:2px solid #141414;border-radius:26px;background:#fff;color:#141414;box-shadow:0 6px 0 #141414,0 24px 60px rgba(20,20,20,.18);font-family:'Geist',ui-sans-serif,system-ui,sans-serif}
+body:has([data-dashboard-v2]) .genie-head{gap:12px;padding:16px 18px;border-bottom:0;background:#141414;color:#fff}
+body:has([data-dashboard-v2]) .genie-avatar{width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%232546f5'%3E%3Ccircle cx='40' cy='62' r='25'/%3E%3Ccircle cx='62' cy='44' r='29'/%3E%3Ccircle cx='84' cy='62' r='23'/%3E%3Ccircle cx='60' cy='74' r='28'/%3E%3C/g%3E%3Cellipse cx='48' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Cellipse cx='72' cy='62' rx='10' ry='12' fill='%23fff'/%3E%3Ccircle cx='50' cy='63' r='5' fill='%23141414'/%3E%3Ccircle cx='74' cy='63' r='5' fill='%23141414'/%3E%3Cpath d='M70 82 q5 5 10 0' stroke='%23141414' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/34px no-repeat;border:0}
+body:has([data-dashboard-v2]) .genie-avatar>*{display:none}
+body:has([data-dashboard-v2]) .genie-title{font-family:'Fraunces',Georgia,serif;font-size:20px;font-weight:700;letter-spacing:-.01em}
+body:has([data-dashboard-v2]) .genie-title-sub{color:#c6f432;font-family:'Geist Mono',ui-monospace,monospace;font-weight:500}
+body:has([data-dashboard-v2]) .genie-x{color:#bdbdb5;border-radius:50%}
+body:has([data-dashboard-v2]) .genie-x:hover{color:#fff;background:#2a2a2a}
+body:has([data-dashboard-v2]) .genie-pin{color:#141414;background:#c6f432;border-bottom:0;font-weight:700}
+body:has([data-dashboard-v2]) .genie-body{padding:18px;gap:12px;background:#f4f4ef}
+body:has([data-dashboard-v2]) .genie-bubble{max-width:88%;padding:12px 15px;font-size:15px;line-height:1.55;border-radius:18px}
+body:has([data-dashboard-v2]) .genie-bubble.bot{background:#fff;color:#141414;border:1.5px solid #e4e3dc;border-top-left-radius:6px;border-bottom-left-radius:18px}
+body:has([data-dashboard-v2]) .genie-bubble.me{background:#2546f5;color:#fff;border-top-right-radius:6px;border-bottom-right-radius:18px}
+body:has([data-dashboard-v2]) .genie-go{padding:8px 16px;border:2px solid #141414;background:#c6f432;color:#141414;font-family:'Fraunces',Georgia,serif;font-size:14px;font-weight:600}
+body:has([data-dashboard-v2]) .genie-opts{gap:8px}
+body:has([data-dashboard-v2]) .genie-opt{padding:9px 15px;border-radius:999px;border:1.5px solid #141414;background:#fff;color:#141414;font-size:14px;font-weight:500}
+body:has([data-dashboard-v2]) .genie-opt:hover{background:#c6f432;border-color:#141414}
+body:has([data-dashboard-v2]) :is(.genie-opt.agent,.genie-opt.tab){background:#141414;color:#fff}
+body:has([data-dashboard-v2]) :is(.genie-opt.agent,.genie-opt.tab):hover{background:#2546f5;border-color:#2546f5;opacity:1}
+body:has([data-dashboard-v2]) .genie-card{padding:14px 16px;border-radius:18px;border:1.5px solid #e4e3dc;background:#fff}
+body:has([data-dashboard-v2]) .genie-card:hover{border-color:#141414;background:#fff;box-shadow:0 3px 0 #141414}
+body:has([data-dashboard-v2]) .genie-card b{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:700}
+body:has([data-dashboard-v2]) .genie-card small{font-size:13px;color:#66655f}
+body:has([data-dashboard-v2]) .genie-card-ico{width:42px;height:42px;border-radius:50%;background:#c6f432;color:#141414}
+body:has([data-dashboard-v2]) .genie-times button.on,body:has([data-dashboard-v2]) .genie-days button.on{background:#141414;color:#fff}
+body:has([data-dashboard-v2]) .genie-compose{padding:12px 16px 0;border-top:1.5px solid #e4e3dc;background:#fff}
+body:has([data-dashboard-v2]) .genie-compose textarea{background:#f4f4ef!important;color:#141414!important;border:1.5px solid #e4e3dc!important;border-radius:16px;padding:12px 14px;font-size:15px}
+body:has([data-dashboard-v2]) .genie-compose textarea:focus{border-color:#141414!important}
+body:has([data-dashboard-v2]) .genie-send{padding:9px 20px;border:2px solid #141414;border-radius:999px;background:#c6f432;color:#141414;font-family:'Fraunces',Georgia,serif;font-size:14.5px}
+body:has([data-dashboard-v2]) .genie-foot{padding:8px 18px 12px;background:#fff;border-top:1.5px solid #e4e3dc}
+body:has([data-dashboard-v2]) .genie-nav button{color:#141414;font-size:13px;font-weight:600}
+body:has([data-dashboard-v2]) .genie-nav button:hover{color:#2546f5}
+body:has([data-dashboard-v2]) .genie-note{color:#8a8a84;font-size:11.5px}
+body:has([data-dashboard-v2]) .genie-sys{color:#66655f;font-size:13px}
+body:has([data-dashboard-v2]) .genie-sys.end{border-color:#d9d8cf;background:#fff}
+body:has([data-dashboard-v2]) .genie-rate-q{color:#141414}
+body:has([data-dashboard-v2]) .genie-count{color:#8a8a84}
+body:has([data-dashboard-v2]):has(.genie-panel) :is(.genie-fab,.genie-hello){display:none}
+@media (max-width:600px){body:has([data-dashboard-v2]) .genie-panel{right:8px;left:8px;bottom:8px;width:auto;height:calc(100dvh - 16px);border-radius:22px}}
 `

@@ -527,22 +527,19 @@ export default function AdminPage() {
   ]
 
   return (
-    <div className="page-container fade-in">
+    <div className="page-container fade-in gz-user-admin">
       {confirmDialog}
 
       <>
-      <div className="page-header" style={{ flexDirection: 'column', alignItems: 'stretch', gap: showAdvanceFilters ? '12px' : 0 }}>
-      <div style={{ display: 'flex', gap: '16px', marginBottom: showAdvanceFilters ? 0 : '24px', flexWrap: 'wrap' }}>
-        <div style={{
-          flex: 1, minWidth: '300px', display: 'flex', alignItems: 'center', gap: '12px',
-          padding: '10px 20px', borderRadius: '50px', background: 'var(--surface-2)',
-          boxShadow: 'inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light)',
-        }}>
+      <div className="page-header gz-user-admin__header">
+      <div className="gz-user-admin__tools">
+        <div className="gz-user-admin__field gz-user-admin__search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9999b0" strokeWidth="2.5">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <input
             type="text"
+            aria-label="Search user accounts"
             placeholder="Search by Name, Email, Security No, Serial #, or Mobile"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
@@ -559,20 +556,12 @@ export default function AdminPage() {
             </button>
           )}
         </div>
-        <div style={{
-          minWidth: '220px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          padding: '10px 18px',
-          borderRadius: '50px',
-          background: 'var(--surface-2)',
-          boxShadow: 'inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light)',
-        }}>
+        <div className="gz-user-admin__field">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9999b0" strokeWidth="2">
             <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
           </svg>
           <select
+            aria-label="Filter users by course"
             value={selectedCourseId}
             onChange={e => setSelectedCourseId(e.target.value)}
             style={{
@@ -619,7 +608,7 @@ export default function AdminPage() {
               <line x1="8" y1="12" x2="16" y2="12"/>
               <line x1="11" y1="18" x2="13" y2="18"/>
             </svg>
-            Advance Filters
+            Advanced filters
             {activeAdvanceFilterCount > 0 && (
               <span style={{
                 background: 'var(--accent)',
@@ -862,15 +851,10 @@ export default function AdminPage() {
                   alignItems: 'center',
                   gap: '16px',
                   padding: '12px 20px',
-                  borderRadius: '50px',
-                  background: user.isTerminated ? 'rgba(239,68,68,0.04)' : 'var(--surface-2)',
-                  boxShadow: '6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light)',
-                  transition: 'box-shadow 0.2s',
+                  background: user.isTerminated ? 'var(--danger-light)' : undefined,
                   opacity: user.isTerminated ? 0.7 : 1,
                   flexWrap: 'nowrap',
                 }}
-                onMouseEnter={e => (e.currentTarget.style.boxShadow = '8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light)')}
-                onMouseLeave={e => (e.currentTarget.style.boxShadow = '6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light)')}
                 >
                   <UserAvatar
                     user={{ name: displayName, avatar: user.avatar, gender: user.gender }}
